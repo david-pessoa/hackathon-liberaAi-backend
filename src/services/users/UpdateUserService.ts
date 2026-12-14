@@ -27,11 +27,8 @@ export class UpdateUserService {
     if (dados.name) {
       usuario.name = dados.name;
     }
-    if (dados.address) {
-      usuario.address = dados.address;
-    }
-    if (dados.phone) {
-      usuario.phone = dados.phone;
+    if (dados.income) {
+      usuario.income = dados.income;
     }
 
     if (dados.cpf && dados.cpf !== usuario.cpf) {

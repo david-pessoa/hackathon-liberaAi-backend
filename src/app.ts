@@ -8,8 +8,6 @@ import { userRouter } from './routes/user.routes';
 import { authRouter } from './routes/auth.routes';
 import { errorHandler } from './middlewares/errorHandler';
 import { env } from './config/env';
-import { categoryRouter } from './routes/categories.routes';
-import { occurrenceRouter } from './routes/occurrence.route';
 
 export const app = express();
 
@@ -37,8 +35,6 @@ app.use(cors({
 // Rotas da aplicação
 app.use('/api/users', userRouter); // cadastro de usuários
 app.use('/api/auth', authRouter); // login
-app.use('/api/categories', categoryRouter) // Categorias
-app.use('/api/occurrences', occurrenceRouter) // Ocorrências
 
 // Middleware de erros
 app.use(errorHandler);

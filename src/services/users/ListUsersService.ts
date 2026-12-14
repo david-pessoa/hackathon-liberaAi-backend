@@ -1,4 +1,4 @@
-import { isEmpty } from '../../utils/functions'
+import { isEmpty } from '../../utils/functions';
 import { userRepository } from '../../repositories/UserRepository';
 
 export class ListUsersService {
@@ -56,9 +56,8 @@ export class ListUsersService {
         name: user.name,
         cpf: user.cpf,
         email: user.email,
-        phone: user.phone,
-        address: user.address,
-        categories: isEmpty(user.categories),
+        income: user.income,
+        lastAccess: user.lastAccess,
         image: user.image ? `/api/user/${user.id}/image` : null,
         role: user.role.name,
       })),

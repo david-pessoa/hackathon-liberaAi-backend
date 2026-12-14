@@ -23,9 +23,8 @@ export class GetUserService {
       cpf: user.cpf,
       name: user.name,
       email: user.email,
-      phone: user.phone,
-      address: user.address,
-      categories: isEmpty(user.categories),
+      income: user.income,
+      lastAccess: user.lastAccess,
       image: user.image ? `/api/user/${user.id}/image` : null,
       role: user.role.name
     };

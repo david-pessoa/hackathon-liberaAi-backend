@@ -26,6 +26,13 @@ export class AuthService {
       throw new AppError(401, 'Senha inválida');
     }
 
+    const today = new Date()
+    const currentDate = new Date(`${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`)
+    usuario.lastAccess = currentDate;
+
+    userRepository.save(usuario)
+
+
     // Gera o token JWT com os dados básicos do usuário
     const token = jwt.sign(
       {
@@ -44,8 +51,6 @@ export class AuthService {
         id: usuario.id,
         name: usuario.name,
         email: usuario.email,
-        phone: usuario.phone,
-        address: usuario.address,
         cpf: usuario.cpf,
         role: usuario.role.name,
         image: usuario.image ? `/api/user/${usuario.id}/image` : null

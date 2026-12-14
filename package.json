@@ -7,8 +7,8 @@
     "build": "tsc",
     "check": "tsc --noEmit",
     "watch": "ts-node src/server.ts --watch",
-    "dev": "ts-node src/server.ts",
-    "start": "node dist/server.js",
+    "dev": "TZ=America/Sao_Paulo ts-node src/server.ts",
+    "start": "TZ=America/Sao_Paulo node dist/server.js",
     "migration:run": "typeorm migration:run -d ./dist/config/data-source.js",
     "typeorm": "typeorm-ts-node-commonjs",
     "test": "jest"
