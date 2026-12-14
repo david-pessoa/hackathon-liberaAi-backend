@@ -1,10 +1,16 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
-import { Occurrence } from './Occurrence';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { Request } from './Request';
 import { User } from './User';
-import { OccurrenceStatus } from '../types/TablesEnums';
+import { RequestStatus } from '../types/TablesEnums';
 
 @Entity('status_history')
-@Unique(['occurrence', 'changedBy'])
 export class StatusHistory {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -17,27 +23,27 @@ export class StatusHistory {
 
   @Column({
     type: 'enum',
-    enum: OccurrenceStatus,
-    default: OccurrenceStatus.OPEN,
+    enum: RequestStatus,
+    default: RequestStatus.REQUESTED,
   })
-  previousStatus!: OccurrenceStatus;
+  previousStatus!: RequestStatus;
 
   @Column({
     type: 'enum',
-    enum: OccurrenceStatus,
-    default: OccurrenceStatus.UNDER_ANALYSIS,
+    enum: RequestStatus,
+    default: RequestStatus.UNDER_ANALYSIS,
   })
-  newStatus!: OccurrenceStatus;
+  newStatus!: Request;
 
-  @ManyToOne(() => Occurrence, occurrence => occurrence.statusHistory, {
+  @ManyToOne(() => Request, request => request.statusHistory, {
     nullable: false,
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'occurrence_id' })
-  occurrence!: Occurrence;
+  @JoinColumn({ name: 'request_id' })
+  request!: Request;
 
   @ManyToOne(() => User, user => user.statusHistory, { nullable: true, onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'manager_id' })
+  @JoinColumn({ name: 'analyst_id' })
   changedBy!: User | null;
 
   @Column({ type: 'bytea', name: 'image', nullable: true })

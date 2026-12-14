@@ -1,5 +1,5 @@
 import { AppDataSource } from '../../config/data-source';
-import { Category } from '../../entities/Category';
+import { Category } from '../../entities/Modality';
 import { AppError } from '../../middlewares/errorHandler';
 import { categoryRepository } from '../../repositories/CategoryRepository';
 import { occurrenceRepository } from '../../repositories/OccurrenceRepository';

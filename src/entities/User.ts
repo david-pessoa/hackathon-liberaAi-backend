@@ -1,5 +1,6 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   JoinTable,
@@ -10,12 +11,10 @@ import {
 } from 'typeorm';
 
 import { Role } from './Role';
-import { Category } from './Category';
-import { Occurrence } from './Occurrence';
-import { OccurrenceView } from './OccurrenceView';
 import { StatusHistory } from './StatusHistory';
 import { Comment } from './Comment';
-import { OccurrenceRequest } from './OccurrenceRequest';
+import { Request } from './Request';
+import { RequestView } from './RequestView';
 
 @Entity('users')
 export class User {
@@ -31,14 +30,14 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
-  @Column()
-  phone!: string;
-
-  @Column()
-  address!: string;
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  income!: number;
 
   @Column()
   password!: string;
+
+  @CreateDateColumn({ type: 'date', name: 'last_access' })
+  lastAccess!: Date;
 
   @Column({ type: 'bytea', name: 'image', nullable: true })
   image!: Buffer | null;
@@ -47,28 +46,18 @@ export class User {
   @JoinColumn({ name: 'role_id' })
   role!: Role;
 
-  @ManyToMany(() => Category, categories => categories.users, { nullable: true })
-  @JoinTable()
-  categories!: Category[] | null;
+  @OneToMany(() => Request, request => request.client)
+  clientRequests!: Request[];
 
-  @OneToMany(() => Occurrence, occurrence => occurrence.requester)
-  requestedOccurrences!: Occurrence[];
+  @OneToMany(() => Request, request => request.analyst)
+  assignedRequests!: Request[];
 
-  @OneToMany(() => Occurrence, occurrence => occurrence.assignedEmployee)
-  assignedOccurrences!: Occurrence[];
-
-  @OneToMany(() => OccurrenceView, occurrenceViews => occurrenceViews.user)
-  viewedOccurrences!: OccurrenceView[];
+  @OneToMany(() => RequestView, requestViews => requestViews.user)
+  viewedRequests!: RequestView[];
 
   @OneToMany(() => StatusHistory, statusHistory => statusHistory.changedBy)
   statusHistory!: StatusHistory[];
 
   @OneToMany(() => Comment, comment => comment.user)
   comments!: Comment[];
-
-  @OneToMany(() => OccurrenceRequest, occurrenceRequest => occurrenceRequest.requestedBy)
-  closeOccurrenceRequests!: OccurrenceRequest[];
-
-  @OneToMany(() => OccurrenceRequest, occurrenceRequest => occurrenceRequest.reviewedBy)
-  reviewedOccurrences!: OccurrenceRequest[];
 }

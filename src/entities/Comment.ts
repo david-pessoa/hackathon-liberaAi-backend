@@ -1,9 +1,15 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
-import { Occurrence } from './Occurrence';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { Request } from './Request';
 import { User } from './User';
 
 @Entity('comments')
-@Unique(['occurrence', 'user'])
 export class Comment {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -14,17 +20,14 @@ export class Comment {
   @Column({ nullable: false })
   content!: string;
 
-  @ManyToOne(() => Occurrence, occurrence => occurrence.comments, {
+  @ManyToOne(() => Request, request => request.comments, {
     nullable: false,
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'occurrence_id' })
-  occurrence!: Occurrence;
+  @JoinColumn({ name: 'request_id' })
+  request!: Request;
 
   @ManyToOne(() => User, user => user.comments, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user!: User;
-
-  @Column({ type: 'bytea', name: 'image', nullable: true })
-  image!: Buffer | null;
 }
