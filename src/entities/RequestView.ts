@@ -18,7 +18,7 @@ export class RequestView {
   @JoinColumn({ name: 'request_id' })
   request!: Request;
 
-  @ManyToOne(() => User, user => user.viewedRequests, { nullable: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, user => user.viewedRequests, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
-  user!: User | null;
+  user!: User;
 }

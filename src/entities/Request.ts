@@ -40,6 +40,9 @@ export class Request {
   @Column({ type: 'bytea', name: 'image', nullable: true })
   image!: Buffer | null;
 
+  @Column({ nullable: true })
+  purpose!: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
@@ -49,7 +52,7 @@ export class Request {
 
   @ManyToOne(() => User, client => client.assignedRequests, { nullable: true })
   @JoinColumn({ name: 'analyst_id' })
-  analyst!: User;
+  analyst!: User | null;
 
   @ManyToOne(() => Modality, modality => modality.requests, { nullable: false })
   @JoinColumn({ name: 'modality_id' })

@@ -42,10 +42,7 @@ export class StatusHistory {
   @JoinColumn({ name: 'request_id' })
   request!: Request;
 
-  @ManyToOne(() => User, user => user.statusHistory, { nullable: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, user => user.statusHistory, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'analyst_id' })
-  changedBy!: User | null;
-
-  @Column({ type: 'bytea', name: 'image', nullable: true })
-  image!: Buffer | null;
+  changedBy!: User;
 }

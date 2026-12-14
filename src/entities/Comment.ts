@@ -27,7 +27,7 @@ export class Comment {
   @JoinColumn({ name: 'request_id' })
   request!: Request;
 
-  @ManyToOne(() => User, user => user.comments, { nullable: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, user => user.comments, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user!: User;
 }

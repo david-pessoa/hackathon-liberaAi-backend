@@ -10,10 +10,10 @@ export class Modality {
   name!: string;
 
   @Column({type: 'decimal', precision: 4, scale: 2, nullable: true })
-  rate!: number;
+  rate!: number | null;
 
   @Column({type: 'int', nullable: true, name: 'number_of_installments' })
-  numberOfInstallments!: number;
+  numberOfInstallments!: number | null;
 
   @OneToMany(() => Request, requests => requests.modality)
   requests!: Request[];

@@ -11,6 +11,8 @@ import { User } from '../entities/User';
 import { Role } from '../entities/Role';
 import { Comment } from '../entities/Comment';
 
+import { InitialSchema1797285366489 } from '../migrations/1797285366489-InitialSchema';
+
 export const AppDataSource = new DataSource({
   type: 'postgres',
   // ssl: {
@@ -33,6 +35,6 @@ export const AppDataSource = new DataSource({
     Role
   ],
   migrations: [
-
+    InitialSchema1797285366489
   ],
 });

@@ -36,6 +36,19 @@ export class InitialSchema1797285366489 implements MigrationInterface {
                 { name: "ADMIN" },
             ])
             .execute();
+
+        await queryRunner.manager
+            .createQueryBuilder()
+            .insert()
+            .into("modalities")
+            .values([
+                { name: "Empréstimo pessoal", rate: 4.50, numberOfInstallemnts: 14 },
+                { name: "Crédito consignado", rate: 2.00, numberOfInstallments: 14 },
+                { name: "Financiamento de veículo", rate: 1.90, numberOfInstallments: 14 },
+                { name: "Aumento de limite do cartão de crédito", rate: null, numberOfInstallments: null },
+                { name: "Crédito com garantia de imóvel", rate: 1.50, numberOfInstallments: 14 },
+            ])
+            .execute();
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
