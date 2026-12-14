@@ -3,6 +3,14 @@ import { DataSource } from 'typeorm';
 
 import { env } from './env';
 
+import { Modality } from '../entities/Modality';
+import { Request } from '../entities/Request';
+import { RequestView } from '../entities/RequestView';
+import { StatusHistory } from '../entities/StatusHistory';
+import { User } from '../entities/User';
+import { Role } from '../entities/Role';
+import { Comment } from '../entities/Comment';
+
 export const AppDataSource = new DataSource({
   type: 'postgres',
   // ssl: {
@@ -16,6 +24,13 @@ export const AppDataSource = new DataSource({
   synchronize: false,
   logging: false,
   entities: [
+    Comment,
+    Modality,
+    Request,
+    RequestView,
+    StatusHistory,
+    User,
+    Role
   ],
   migrations: [
 
