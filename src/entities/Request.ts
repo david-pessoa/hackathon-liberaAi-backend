@@ -3,6 +3,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  JoinTable,
   ManyToMany,
   ManyToOne,
   OneToMany,
@@ -70,5 +71,6 @@ export class Request {
   comments!: Comment[];
 
   @ManyToMany(() => Document, document => document.requests)
+  @JoinTable({name: 'request_document'})
   documents!: Document[];
 }

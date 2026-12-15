@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn, ManyToMany, OneToMany } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn, ManyToMany, OneToMany, JoinTable } from 'typeorm';
 import { Request } from './Request';
 import { DocumentType } from './DocumentType';
 
@@ -17,6 +17,7 @@ export class Modality {
   numberOfInstallments!: number | null;
 
   @ManyToMany(() => DocumentType, documentType => documentType.documents)
+  @JoinTable({name: 'modality_document_type'})
   documentTypes!: DocumentType[]
 
   @OneToMany(() => Request, request => request.modality)
