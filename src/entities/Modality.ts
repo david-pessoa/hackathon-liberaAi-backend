@@ -1,5 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn, ManyToMany, OneToMany } from 'typeorm';
 import { Request } from './Request';
+import { DocumentType } from './DocumentType';
 
 @Entity('modalities')
 export class Modality {
@@ -9,12 +10,15 @@ export class Modality {
   @Column()
   name!: string;
 
-  @Column({type: 'decimal', precision: 4, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 4, scale: 2, nullable: true })
   rate!: number | null;
 
-  @Column({type: 'int', nullable: true, name: 'number_of_installments' })
+  @Column({ type: 'int', nullable: true, name: 'number_of_installments' })
   numberOfInstallments!: number | null;
 
-  @OneToMany(() => Request, requests => requests.modality)
+  @ManyToMany(() => DocumentType, documentType => documentType.documents)
+  documentTypes!: DocumentType[]
+
+  @OneToMany(() => Request, request => request.modality)
   requests!: Request[];
 }

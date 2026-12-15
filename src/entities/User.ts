@@ -15,6 +15,7 @@ import { StatusHistory } from './StatusHistory';
 import { Comment } from './Comment';
 import { Request } from './Request';
 import { RequestView } from './RequestView';
+import { Document } from './Document';
 
 @Entity('users')
 export class User {
@@ -52,7 +53,7 @@ export class User {
   @OneToMany(() => Request, request => request.analyst)
   assignedRequests!: Request[];
 
-  @OneToMany(() => RequestView, requestViews => requestViews.user)
+  @OneToMany(() => RequestView, requestView => requestView.user)
   viewedRequests!: RequestView[];
 
   @OneToMany(() => StatusHistory, statusHistory => statusHistory.changedBy)
@@ -60,4 +61,7 @@ export class User {
 
   @OneToMany(() => Comment, comment => comment.user)
   comments!: Comment[];
+
+  @OneToMany(() => Document, document => document.client)
+  documents!: Document[];
 }

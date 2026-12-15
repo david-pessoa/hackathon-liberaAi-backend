@@ -3,16 +3,19 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+
 import { RequestRisk, RequestStatus } from '../types/TablesEnums';
 import { User } from './User';
 import { StatusHistory } from './StatusHistory';
 import { Comment } from './Comment';
 import { RequestView } from './RequestView';
 import { Modality } from './Modality';
+import { Document } from './Document';
 
 @Entity('requests')
 export class Request {
@@ -36,11 +39,10 @@ export class Request {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   value!: number;
 
-
   @Column({ type: 'bytea', name: 'image', nullable: true })
   image!: Buffer | null;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 300, nullable: true })
   purpose!: string | null;
 
   @CreateDateColumn({ name: 'created_at' })
@@ -58,7 +60,7 @@ export class Request {
   @JoinColumn({ name: 'modality_id' })
   modality!: Modality;
 
-  @OneToMany(() => RequestView, requestViews => requestViews.viewedAt)
+  @OneToMany(() => RequestView, requestView => requestView.viewedAt)
   views!: RequestView[];
 
   @OneToMany(() => StatusHistory, statusHistory => statusHistory.request)
@@ -67,4 +69,6 @@ export class Request {
   @OneToMany(() => Comment, comment => comment.request)
   comments!: Comment[];
 
+  @ManyToMany(() => Document, document => document.requests)
+  documents!: Document[];
 }
