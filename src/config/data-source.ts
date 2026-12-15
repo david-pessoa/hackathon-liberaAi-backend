@@ -13,6 +13,9 @@ import { Comment } from '../entities/Comment';
 
 import { InitialSchema1797285366489 } from '../migrations/1797285366489-InitialSchema';
 import { AddPurposeFieldToRequest1797291232111 } from '../migrations/1797291232111-AddPurposeFieldToRequest';
+import { Document } from '../entities/Document';
+import { DocumentType } from '../entities/DocumentType';
+import { AddDocumentsTables1797296902686 } from '../migrations/1797296902686-AddDocumentsTables';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -26,6 +29,20 @@ export const AppDataSource = new DataSource({
   database: env.database.name,
   synchronize: false,
   logging: false,
-  entities: [Comment, Modality, Request, RequestView, StatusHistory, User, Role],
-  migrations: [InitialSchema1797285366489, AddPurposeFieldToRequest1797291232111],
+  entities: [
+    Comment,
+    Modality,
+    Request,
+    RequestView,
+    StatusHistory,
+    User,
+    Role,
+    Document,
+    DocumentType,
+  ],
+  migrations: [
+    InitialSchema1797285366489,
+    AddPurposeFieldToRequest1797291232111,
+    AddDocumentsTables1797296902686,
+  ],
 });
