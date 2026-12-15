@@ -31,8 +31,8 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  income!: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  income!: number | null;
 
   @Column()
   password!: string;

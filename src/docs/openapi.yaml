@@ -71,7 +71,8 @@ components:
 
     Role:
       type: string
-      enum: [MANAGER, ANALYST, REQUESTER]
+      enum: [ADMIN, ANALYST, CLIENT]
+      example: CLIENT
 
     RequestStatus:
       type: string
@@ -99,7 +100,7 @@ components:
         income:
           type: number
           format: double
-          example: 4500.5
+          example: 4500.50
         lastAccess:
           type: string
           format: date-time
@@ -114,7 +115,7 @@ components:
 
     UserInput:
       type: object
-      required: [cpf, email, name, password, income]
+      required: [cpf, email, name, password, income, role]
       properties:
         cpf:
           type: string
@@ -135,6 +136,16 @@ components:
         image:
           type: string
           format: binary
+        identityDocument:
+          type: string
+          format: binary
+        lastProofOfIncome:
+          type: string
+          format: binary
+        proofOfAddress:
+          type: string
+          format: binary
+        
 
     UserUpdate:
       type: object
@@ -169,9 +180,11 @@ components:
       properties:
         cpf:
           type: string
+          example: '12345679801'
         password:
           type: string
           format: password
+          example: senha1234
 
     LoginResponse:
       type: object
@@ -180,7 +193,13 @@ components:
           type: string
           example: Login realizado com sucesso!
         usuario:
-          $ref: '#/components/schemas/User'
+          example:
+            id: 2a8c2b4e-61f7-4f8b-9c1a-6f0b8c5a1201
+            name: Maria Silva
+            role: CLIENT
+            cpf: '12345678901'
+            email: maria@email.com
+            image: /api/users/2a8c2b4e-61f7-4f8b-9c1a-6f0b8c5a1201/image
 
     Pagination:
       type: object
@@ -221,6 +240,22 @@ components:
           $ref: '#/components/schemas/User'
         documentType:
           $ref: '#/components/schemas/DocumentType'
+
+    RequestDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        fileName:
+          type: string
+          example: documento.pdf
+        fileExtension:
+          type: string
+          example: PDF
+      required: [id, documentType, fileName, fileExtension]
 
     Modality:
       type: object
@@ -271,10 +306,30 @@ components:
           nullable: true
         modality:
           $ref: '#/components/schemas/Modality'
+
+    RequestWithDocuments:
+      type: object
+      properties:
+        request: 
+          $ref: '#/components/schemas/Request'
         documents:
           type: array
           items:
-            $ref: '#/components/schemas/Document'
+            $ref: '#/components/schemas/RequestDocument'
+          example:
+          - id: 93f26597-4c9b-4fe6-a393-cd46c151b7ce
+            documentType:
+              id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              name: Comprovante de renda
+            fileName: 'documento.pdf'
+            fileExtension: PDF
+
+          - id: 93f26597-4c9b-4fe6-a393-cd46c151b7cf
+            documentType:
+              id: 3fa85f64-5717-4562-b3fc-2c963f66afa7
+              name: Documento de identidade
+            fileName: 'image.png'
+            fileExtension: PNG
 
     RequestInput:
       type: object
@@ -289,15 +344,38 @@ components:
         modalityId:
           type: string
           format: uuid
-        image:
-          type: string
-          format: binary
+        risk:
+          $ref: '#/components/schemas/RequestRisk'
         documents:
           type: array
           description: Arquivos de documentos enviados junto com a solicitação.
           items:
             type: string
             format: binary
+        documentIds:
+          type: array
+          description: IDs de documentos já salvos no banco de dados.
+          items:
+            type: string
+            format: uuid
+
+    UpdateRequestInput:
+      type: object
+      properties:
+        risk:
+          $ref: '#/components/schemas/RequestRisk'
+        documents:
+          type: array
+          description: Arquivos de documentos enviados junto com a solicitação.
+          items:
+            type: string
+            format: binary
+        documentIds:
+          type: array
+          description: IDs de documentos já salvos no banco de dados.
+          items:
+            type: string
+            format: uuid
 
     Comment:
       type: object
@@ -409,6 +487,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+              example:
+                example:
+                  id: 2a8c2b4e-61f7-4f8b-9c1a-6f0b8c5a1201
+                  name: Maria Silva
+                  role: CLIENT
+                  cpf: '12345678901'
+                  email: maria@email.com
+                  image: /api/users/2a8c2b4e-61f7-4f8b-9c1a-6f0b8c5a1201/image
         '401':
           $ref: '#/components/responses/Unauthorized'
 
@@ -434,8 +520,21 @@ paths:
                 properties:
                   users:
                     type: array
-                    items:
-                      $ref: '#/components/schemas/User'
+                    
+                    example:
+                      - id: 2a8c2b4e-61f7-4f8b-9c1a-6f0b8c5a1201
+                        name: Maria Silva
+                        role: CLIENT
+                        cpf: '12345678901'
+                        email: maria@email.com
+                        image: /api/users/2a8c2b4e-61f7-4f8b-9c1a-6f0b8c5a1201/image
+
+                      - id: 93f26597-4c9b-4fe6-a393-cd46c151b7ce
+                        name: João Carlos
+                        role: ANALYST
+                        cpf: '12345678945'
+                        email: john@email.com
+                        image: /api/users/93f26597-4c9b-4fe6-a393-cd46c151b7ce/image
                   pagination:
                     $ref: '#/components/schemas/Pagination'
         '401':
@@ -538,6 +637,52 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /users/{id}/documents:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Documentos]
+      summary: Lista os documentos de um usuário
+      security: [{sessionCookie: []}, {bearerAuth: []}]
+      responses:
+        '200':
+          description: Documentos pertencentes ao usuário.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Document'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Documentos]
+      summary: Cria documento para um usuário
+      description: Envia um arquivo associado ao usuário informado usando multipart/form-data.
+      security: [{sessionCookie: []}, {bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, documentTypeId]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                documentTypeId:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Documento criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /requests:
     get:
       tags: [Solicitações]
@@ -587,7 +732,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Request'
+                $ref: '#/components/schemas/RequestWithDocuments'
 
   /requests/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
@@ -601,7 +746,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Request'
+                $ref: '#/components/schemas/RequestWithDocuments'
         '404':
           $ref: '#/components/responses/NotFound'
     patch:
@@ -611,16 +756,16 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              $ref: '#/components/schemas/RequestInput'
+              $ref: '#/components/schemas/UpdateRequestInput'
       responses:
         '200':
           description: Solicitação atualizada.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Request'
+                $ref: '#/components/schemas/RequestWithDocuments'
     delete:
       tags: [Solicitações]
       summary: Deleta solicitação
@@ -662,7 +807,8 @@ paths:
     patch:
       tags: [Solicitações]
       summary: Altera o status da solicitação
-      description: Altera o status e gera um novo registro em StatusHistory.
+      description: 'Altera o status e gera um novo registro em StatusHistory. 
+        Observação: Não é possível alterar o estado de uma solicitação CANCELLED, REJECTED ou CONTRACTED'
       security: [{sessionCookie: []}, {bearerAuth: []}]
       parameters: [{ $ref: '#/components/parameters/Id' }]
       requestBody:
@@ -677,6 +823,9 @@ paths:
                   $ref: '#/components/schemas/RequestStatus'
                 observation:
                   type: string
+            example:
+              status: UNDER_ANALYSIS
+              observation: Solicitação encaminhada para análise do analista.
       responses:
         '200':
           description: Status alterado.
@@ -788,11 +937,37 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StatusHistory'
+              example:
+                - id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  createdAt: 2026-12-15T22:26:47.716Z
+                  observation: Muda o status para sob análise
+                  previousStatus: REQUESTED
+                  newStatus: UNDER_ANALYSIS
+                  changedBy:
+                    id: efdf5b22-774d-4171-aa0b-8e7195d5cc9e
+                    cpf: '12345678909'
+                    name: Maria da Silva
+                    email: maria@email.com
+                    role: ANALYST
+
+                - id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  createdAt: 2026-12-15T22:26:47.716Z
+                  observation: Holerite faltante na solicitação
+                  previousStatus: UNDER_ANALYSIS
+                  newStatus: PENDING_DOCUMENTATION
+                  changedBy:
+                    id: efdf5b22-774d-4171-aa0b-8e7195d5cc9e
+                    cpf: '12345678909'
+                    name: Maria da Silva
+                    email: maria@email.com
+                    role: ANALYST
+
+
 
   /dashboard/analyst:
     get:
       tags: [Dashboard]
-      summary: Dashboard do analista
+      summary: '[⚠️ Em Revisão] Dashboard do analista'
       description: Endpoint ainda em revisão.
       security: [{sessionCookie: []}, {bearerAuth: []}]
       responses:
@@ -857,7 +1032,7 @@ paths:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
       tags: [Modalidades]
-      summary: Obtém modalidade e documentos associados
+      summary: Obtém modalidade e tipos de documentos associados
       security: [{sessionCookie: []}, {bearerAuth: []}]
       responses:
         '200':
@@ -998,32 +1173,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Document'
-    post:
-      tags: [Documentos]
-      summary: Cria documento
-      description: Envia um arquivo usando multipart/form-data.
-      security: [{sessionCookie: []}, {bearerAuth: []}]
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [file, documentTypeId]
-              properties:
-                file:
-                  type: string
-                  format: binary
-                documentTypeId:
-                  type: string
-                  format: uuid
-      responses:
-        '201':
-          description: Documento criado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Document'
 
   /documents/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]

@@ -40,9 +40,6 @@ export class Request {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   value!: number;
 
-  @Column({ type: 'bytea', name: 'image', nullable: true })
-  image!: Buffer | null;
-
   @Column({ type: 'varchar', length: 300, nullable: true })
   purpose!: string | null;
 
