@@ -97,6 +97,9 @@ components:
         email:
           type: string
           format: email
+        phone:
+          type: string
+          example: '11987654321'
         income:
           type: number
           format: double
@@ -115,13 +118,15 @@ components:
 
     UserInput:
       type: object
-      required: [cpf, email, name, password, income, role]
+      required: [cpf, email, phone, name, password]
       properties:
         cpf:
           type: string
         email:
           type: string
           format: email
+        phone:
+          type: string
         name:
           type: string
         password:
@@ -155,6 +160,8 @@ components:
         email:
           type: string
           format: email
+        phone:
+          type: string
         name:
           type: string
         password:
@@ -233,7 +240,7 @@ components:
         fileExtension:
           type: string
           example: pdf
-        file_name:
+        fileName:
           type: string
           example: comprovante.pdf
         client:
@@ -425,6 +432,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: O usuário autenticado não possui permissão para acessar este recurso.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     NotFound:
       description: Recurso não encontrado.
       content:
@@ -542,7 +555,7 @@ paths:
     post:
       tags: [Usuários]
       summary: Cria usuário
-      description: Pode receber uma imagem no campo `image`.
+      description: Recebe os dados cadastrais e até quatro arquivos no formato multipart/form-data. A imagem usa o campo `image`; os documentos usam `identityDocument`, `lastProofOfIncome` e `proofOfAddress`.
       security: [{sessionCookie: []}, {bearerAuth: []}]
       requestBody:
         required: true
@@ -550,6 +563,15 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/UserInput'
+            encoding:
+              image:
+                contentType: image/png, image/jpeg
+              identityDocument:
+                contentType: application/pdf, image/png, image/jpeg
+              lastProofOfIncome:
+                contentType: application/pdf, image/png, image/jpeg
+              proofOfAddress:
+                contentType: application/pdf, image/png, image/jpeg
       responses:
         '201':
           description: Usuário criado.

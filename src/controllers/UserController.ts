@@ -6,6 +6,7 @@ import { listUsersService } from '../services/users/ListUsersService';
 import { createUserService } from '../services/users/CreateUserService';
 import { updateUserService } from '../services/users/UpdateUserService';
 import { deleteUserService } from '../services/users/DeleteUserService';
+import { UploadedUserDocument } from '../dto/CreateUserDTO';
 
 export class UserController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -40,11 +41,22 @@ export class UserController {
 
   async create(request: Request, response: Response, next: NextFunction) {
     try {
+      const files = request.files as {
+        [fieldname: string]: Express.Multer.File[];
+      } | undefined;
+      const getFile = (fieldname: string): UploadedUserDocument | null => {
+        const file = files?.[fieldname]?.[0];
+        return file ? { buffer: file.buffer, originalname: file.originalname } : null;
+      };
+
       const usuarioLogado = request.user;
       const usuario = await createUserService.execute(
         {
           ...request.body,
-          image: request.file?.buffer ?? null,
+          image: files?.image?.[0]?.buffer ?? null,
+          identityDocument: getFile('identityDocument'),
+          lastProofOfIncome: getFile('lastProofOfIncome'),
+          proofOfAddress: getFile('proofOfAddress'),
         },
         usuarioLogado
       );

@@ -4,26 +4,29 @@ import { User } from '../../entities/User';
 import { AppError } from '../../middlewares/errorHandler';
 import { roleRepository } from '../../repositories/RoleRepository';
 import { userRepository } from '../../repositories/UserRepository';
+import { documentRepository } from '../../repositories/DocumentRepository';
+import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
+import { DocumentType } from '../../entities/DocumentType';
 import bcrypt from 'bcryptjs';
+import path from 'node:path';
 
 export class CreateUserService {
   async execute(dados: CreateUserDTO, usuarioLogado: User | undefined) {
-
     const usuarioExistente = await userRepository.findOne({
       where: [{ cpf: dados.cpf }, { email: dados.email }],
     });
 
+    if (usuarioExistente) {
+      throw new AppError(409, 'O email ou CPF utilizado já está cadastrado');
+    }
+
     if (usuarioLogado) {
       const cargoDoDonoDoToken = usuarioLogado.role.name;
 
-      // Se o usuário está logado e não é gestor
-      if (cargoDoDonoDoToken !== 'MANAGER') {
-        throw new AppError(403, 'Professores só possuem permissão para cadastrar alunos.');
+      // Se o usuário logado é cliente
+      if (cargoDoDonoDoToken === 'CLIENT') {
+        throw new AppError(403, 'Cliente não pode criar contas');
       }
-    }
-
-    if (usuarioExistente) {
-      throw new AppError(409, 'O email ou CPF utilizado já está cadastrado');
     }
 
     let roleBuscada: Role | null = null;
@@ -41,11 +44,11 @@ export class CreateUserService {
       // Na ausência de role no corpo da requsição, atribui role de aluno
     } else {
       roleBuscada = await roleRepository.findOne({
-        where: { name: 'REQUESTER' },
+        where: { name: 'CLIENT' },
       });
 
       if (!roleBuscada) {
-        throw new AppError(500, 'Role padrão REQUESTER não encontrada');
+        throw new AppError(500, 'Role padrão CLIENT não encontrada');
       }
     }
 
@@ -53,6 +56,7 @@ export class CreateUserService {
 
     const usuario = userRepository.create({
       cpf: dados.cpf,
+      phone: dados.phone,
       name: dados.name,
       email: dados.email,
       income: dados.income,
@@ -62,6 +66,56 @@ export class CreateUserService {
     });
 
     await userRepository.save(usuario);
+
+    if (roleBuscada.name !== 'CLIENT') {
+      const { password: _, ...usuarioSemSenha } = usuario;
+      return {
+        ...usuarioSemSenha,
+        image: usuario.image ? `/api/user/${usuario.id}/image` : null,
+      };
+    }
+
+    // Salva documentos enviados em anexo
+
+    const documents = [
+      ['identityDocument', dados.identityDocument],
+      ['lastProofOfIncome', dados.lastProofOfIncome],
+      ['proofOfAddress', dados.proofOfAddress],
+    ] as const;
+
+    for (const [documentTypeName, file] of documents) {
+      if (!file) continue;
+
+      // TODO: Verificar nomes dos tipos de documentos
+      let documentType: DocumentType | null = null;
+      if (documentTypeName === 'identityDocument') {
+        documentType = await documentTypeRepository.findOne({
+          where: { name: 'Documento de identidade' },
+        });
+      } else if (documentTypeName === 'lastProofOfIncome') {
+        documentType = await documentTypeRepository.findOne({
+          where: { name: 'Comprovante de renda' },
+        });
+      } else if (documentTypeName === 'proofOfAddress') {
+        documentType = await documentTypeRepository.findOne({
+          where: { name: 'Comprovante de residência' },
+        });
+      }
+      
+      if (!documentType) {
+        throw new AppError(404, `Tipo de documento não encontrado: ${documentTypeName}`);
+      }
+
+      await documentRepository.save(
+        documentRepository.create({
+          file: file.buffer,
+          fileName: file.originalname,
+          fileExtension: path.extname(file.originalname).replace('.', '').toLowerCase(),
+          client: usuario,
+          documentType,
+        })
+      );
+    }
 
     const { password: _, ...usuarioSemSenha } = usuario;
     return {

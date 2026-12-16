@@ -15,7 +15,7 @@ export class Document {
   fileExtension!: string;
 
   @Column({ type: 'varchar', length: 100, name: 'file_name' })
-  file_name!: string;
+  fileName!: string;
 
   @ManyToOne(() => User, client => client.documents, { nullable: false })
   @JoinColumn({ name: 'client_id' })

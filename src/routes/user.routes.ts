@@ -7,7 +7,12 @@ export const userRouter = Router();
 
 userRouter.post(
   '/',
-  upload.single('image'),
+  upload.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'identityDocument', maxCount: 1 },
+    { name: 'lastProofOfIncome', maxCount: 1 },
+    { name: 'proofOfAddress', maxCount: 1 },
+  ]),
   userController.create.bind(userController)
 );
 
