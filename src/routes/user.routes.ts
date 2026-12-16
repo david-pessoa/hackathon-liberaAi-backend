@@ -32,9 +32,9 @@ userRouter.get(
 userRouter.patch(
   '/:id',
   upload.single('image'),
-  authorizeRoles('MANAGER'),
+  authorizeRoles('ADMIN'),
   userController.update.bind(userController)
 );
 
-userRouter.delete('/:id', authorizeRoles('MANAGER'), userController.delete.bind(userController));
+userRouter.delete('/:id', authorizeRoles('ADMIN'), userController.delete.bind(userController));
 
