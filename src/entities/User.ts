@@ -16,6 +16,7 @@ import { Comment } from './Comment';
 import { Request } from './Request';
 import { RequestView } from './RequestView';
 import { Document } from './Document';
+import { ColumnNumericTransformer } from '../utils/ColumnNumericTransformer';
 
 @Entity('users')
 export class User {
@@ -34,7 +35,7 @@ export class User {
   @Column({type: 'varchar', length: 15})
   phone!: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true, transformer: new ColumnNumericTransformer(), })
   income!: number | null;
 
   @Column()

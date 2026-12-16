@@ -9,10 +9,10 @@ import { isUUID } from '../../utils/functions';
 export class UpdateUserService {
   // Atualiza dados de um usuário existente. Só MANAGER pode chamar esse método
   // (a checagem de role é feita na rota, via authorizeRoles('MANAGER')).
-  async execute(id: string, dados: UpdateUserDTO, usuarioLogado: User) {
+  async execute(id: string, dados: UpdateUserDTO) {
 
-    if (isUUID(id)) {
-      throw new AppError(404, 'Usuário não encontrado');
+    if (!isUUID(id)) {
+      throw new AppError(400, 'ID de usuário não encontrado');
     }
 
     const usuario = await userRepository.findOne({

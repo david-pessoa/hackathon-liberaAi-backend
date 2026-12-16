@@ -17,6 +17,7 @@ import { Comment } from './Comment';
 import { RequestView } from './RequestView';
 import { Modality } from './Modality';
 import { Document } from './Document';
+import { ColumnNumericTransformer } from '../utils/ColumnNumericTransformer';
 
 @Entity('requests')
 export class Request {
@@ -37,7 +38,7 @@ export class Request {
   })
   risk!: RequestRisk;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, transformer: new ColumnNumericTransformer(), })
   value!: number;
 
   @Column({ type: 'varchar', length: 300, nullable: true })

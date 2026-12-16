@@ -18,16 +18,10 @@ userRouter.post(
 
 userRouter.use(authMiddleware);
 
-userRouter.get(
-  '/',
-  userController.list.bind(userController)
-);
+userRouter.get('/', userController.list.bind(userController));
 userRouter.get('/:id/image', userController.getUserImage);
 
-userRouter.get(
-  '/:id',
-  userController.getById.bind(userController)
-);
+userRouter.get('/:id', userController.getById.bind(userController));
 
 userRouter.patch(
   '/:id',
@@ -37,4 +31,3 @@ userRouter.patch(
 );
 
 userRouter.delete('/:id', authorizeRoles('ADMIN'), userController.delete.bind(userController));
-

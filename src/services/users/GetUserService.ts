@@ -1,6 +1,6 @@
 import { AppError } from '../../middlewares/errorHandler';
 import { userRepository } from '../../repositories/UserRepository';
-import { isUUID, isEmpty } from '../../utils/functions';
+import { isUUID } from '../../utils/functions';
 
 export class GetUserService {
   async execute(id: string) {
@@ -11,7 +11,7 @@ export class GetUserService {
 
     const user = await userRepository.findOne({
       where: { id },
-      relations: ['role', 'categories'],
+      relations: ['role'],
     });
 
     if (!user) {
@@ -23,6 +23,7 @@ export class GetUserService {
       cpf: user.cpf,
       name: user.name,
       email: user.email,
+      phone: user.phone,
       income: user.income,
       lastAccess: user.lastAccess,
       image: user.image ? `/api/user/${user.id}/image` : null,

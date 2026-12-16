@@ -1,6 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn, ManyToMany, OneToMany, JoinTable } from 'typeorm';
 import { Request } from './Request';
 import { DocumentType } from './DocumentType';
+import { ColumnNumericTransformer } from '../utils/ColumnNumericTransformer';
 
 @Entity('modalities')
 export class Modality {
@@ -10,7 +11,7 @@ export class Modality {
   @Column()
   name!: string;
 
-  @Column({ type: 'decimal', precision: 4, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 4, scale: 2, nullable: true, transformer: new ColumnNumericTransformer(), })
   rate!: number | null;
 
   @Column({ type: 'int', nullable: true, name: 'number_of_installments' })

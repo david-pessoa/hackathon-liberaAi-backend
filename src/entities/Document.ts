@@ -17,15 +17,16 @@ export class Document {
   @Column({ type: 'varchar', length: 100, name: 'file_name' })
   fileName!: string;
 
-  @ManyToOne(() => User, client => client.documents, { nullable: false })
+  @ManyToOne(() => User, client => client.documents, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'client_id' })
   client!: User;
 
-  @ManyToOne(() => DocumentType, documentType => documentType.documents, {nullable: false})
-  documentType!: DocumentType
+  @ManyToOne(() => DocumentType, documentType => documentType.documents, {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
+  documentType!: DocumentType;
 
-  @ManyToMany(() => Request, request => request.documents)
+  @ManyToMany(() => Request, request => request.documents, { onDelete: 'CASCADE' })
   requests!: Request[];
-
-
 }

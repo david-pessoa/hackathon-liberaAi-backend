@@ -25,12 +25,10 @@ export class UserController {
       const filterRole = String(request.query.role ?? '');
       const currentPage = Number(request.query.page ?? 1);
       const pageLength = Number(request.query.limit ?? 0);
-      const categoryId = String(request.query.categoryId ?? '');
       const usuarios = await listUsersService.execute(
         filterRole,
         currentPage,
         pageLength,
-        categoryId
       );
 
       return response.status(200).json(usuarios);
@@ -76,8 +74,7 @@ export class UserController {
         {
           ...request.body,
           image: request.file?.buffer,
-        },
-        usuarioLogado
+        }
       );
 
       response.status(200).json(usuario);

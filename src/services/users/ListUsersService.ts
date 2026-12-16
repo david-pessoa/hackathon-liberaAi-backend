@@ -6,7 +6,6 @@ export class ListUsersService {
     filterRole: string = '',
     currentPage: number = 1,
     pageLength: number = 10,
-    categoryId: string = ''
   ) {
     // Realiza tratamento dos dados
     if (currentPage < 1) currentPage = 1;
@@ -23,23 +22,12 @@ export class ListUsersService {
       };
     }
 
-    if (categoryId) {
-      where = {
-        ...where,
-        categories: {
-          id: categoryId,
-        },
-      };
-    } else {
-      // Senão, retorna todos os usuários
-    }
-
     // Paginação
     let skip = (currentPage - 1) * pageLength; //OFFSET: determina a página atual através dos registros que devem ser pulados
 
     const [users, registerNum] = await userRepository.findAndCount({
       where,
-      relations: ['role', 'categories'],
+      relations: ['role'],
       order: {
         name: 'ASC',
       },
@@ -56,6 +44,7 @@ export class ListUsersService {
         name: user.name,
         cpf: user.cpf,
         email: user.email,
+        phone: user.phone,
         income: user.income,
         lastAccess: user.lastAccess,
         image: user.image ? `/api/user/${user.id}/image` : null,

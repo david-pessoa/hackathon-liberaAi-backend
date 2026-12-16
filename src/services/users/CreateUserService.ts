@@ -59,15 +59,14 @@ export class CreateUserService {
       phone: dados.phone,
       name: dados.name,
       email: dados.email,
-      income: dados.income,
+      income: roleBuscada.name === 'CLIENT' ? dados.income : null,
       password: senhaCriptografada,
       image: dados.image ?? null,
       role: roleBuscada,
     });
 
-    await userRepository.save(usuario);
-
     if (roleBuscada.name !== 'CLIENT') {
+      await userRepository.save(usuario);
       const { password: _, ...usuarioSemSenha } = usuario;
       return {
         ...usuarioSemSenha,
@@ -86,7 +85,6 @@ export class CreateUserService {
     for (const [documentTypeName, file] of documents) {
       if (!file) continue;
 
-      // TODO: Verificar nomes dos tipos de documentos
       let documentType: DocumentType | null = null;
       if (documentTypeName === 'identityDocument') {
         documentType = await documentTypeRepository.findOne({
@@ -94,14 +92,16 @@ export class CreateUserService {
         });
       } else if (documentTypeName === 'lastProofOfIncome') {
         documentType = await documentTypeRepository.findOne({
-          where: { name: 'Comprovante de renda' },
+          where: { name: 'Último comprovante de renda' },
         });
       } else if (documentTypeName === 'proofOfAddress') {
         documentType = await documentTypeRepository.findOne({
           where: { name: 'Comprovante de residência' },
         });
       }
-      
+
+      console.log('docType:', documentType);
+
       if (!documentType) {
         throw new AppError(404, `Tipo de documento não encontrado: ${documentTypeName}`);
       }
@@ -116,6 +116,8 @@ export class CreateUserService {
         })
       );
     }
+
+    await userRepository.save(usuario);
 
     const { password: _, ...usuarioSemSenha } = usuario;
     return {
