@@ -5,6 +5,7 @@ const allowedDocumentTypes = new Set([
   'application/pdf',
   'image/png',
   'image/jpeg',
+  'image/jpg',
 ]);
 
 export const upload = multer({
@@ -14,6 +15,15 @@ export const upload = multer({
     files: 4,
   },
   fileFilter: (_request, file, callback) => {
+    // Campos de arquivo opcionais podem chegar como uma parte multipart vazia
+    // quando o cliente renderiza o campo, mas nenhum arquivo foi selecionado.
+    // Nesse caso, ignore a parte; arquivos reais continuam sendo validados.
+
+    if (file.originalname === 'blob' || file.mimetype === 'text/plain') {
+      callback(null, false);
+      return;
+    }
+
     const isImage = file.fieldname === 'image';
     const isAllowedType = isImage
       ? file.mimetype === 'image/png' || file.mimetype === 'image/jpeg'

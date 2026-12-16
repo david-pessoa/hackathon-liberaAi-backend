@@ -65,8 +65,9 @@ export class CreateUserService {
       role: roleBuscada,
     });
 
+    await userRepository.save(usuario);
+
     if (roleBuscada.name !== 'CLIENT') {
-      await userRepository.save(usuario);
       const { password: _, ...usuarioSemSenha } = usuario;
       return {
         ...usuarioSemSenha,
@@ -100,8 +101,6 @@ export class CreateUserService {
         });
       }
 
-      console.log('docType:', documentType);
-
       if (!documentType) {
         throw new AppError(404, `Tipo de documento não encontrado: ${documentTypeName}`);
       }
@@ -116,8 +115,6 @@ export class CreateUserService {
         })
       );
     }
-
-    await userRepository.save(usuario);
 
     const { password: _, ...usuarioSemSenha } = usuario;
     return {
