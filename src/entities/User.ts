@@ -31,6 +31,9 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
+  @Column({type: 'varchar', length: 15})
+  phone!: string;
+
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   income!: number | null;
 
