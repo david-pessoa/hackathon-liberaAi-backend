@@ -76,7 +76,7 @@ run_psql() {
 }
 
 role_id=$(
-  run_psql -tA -c "SELECT id FROM roles WHERE nome = '$role_name' LIMIT 1;"
+  run_psql -tA -c "SELECT id FROM roles WHERE name = '$role_name' LIMIT 1;"
 )
 
 if [ -z "$role_id" ]; then

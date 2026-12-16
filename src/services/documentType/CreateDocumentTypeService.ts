@@ -12,7 +12,7 @@ export class CreateDocumentTypeService {
       name: dados.name,
     });
 
-    documentTypeRepository.save(documentType);
+    await documentTypeRepository.save(documentType);
 
     return documentType;
   }
