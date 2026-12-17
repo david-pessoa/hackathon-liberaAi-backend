@@ -748,6 +748,9 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/RequestInput'
+            encoding:
+              documents:
+                contentType: application/pdf, image/png, image/jpeg
       responses:
         '201':
           description: Solicitação criada.

@@ -9,6 +9,7 @@ import { authRouter } from './routes/auth.routes';
 import { errorHandler } from './middlewares/errorHandler';
 import { env } from './config/env';
 import { documentTypeRouter } from './routes/documentType.routes';
+import { requestRouter } from './routes/request.routes';
 
 export const app = express();
 
@@ -36,6 +37,7 @@ app.use(cors({
 // Rotas da aplicação
 app.use('/api/users', userRouter); // cadastro de usuários
 app.use('/api/auth', authRouter); // login
+app.use('/api/requests', requestRouter) // Solicitações de crédito
 
 app.use('/api/document/types', documentTypeRouter)
 
