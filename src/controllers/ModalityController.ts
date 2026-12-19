@@ -3,6 +3,8 @@ import { createModalityService } from '../services/modality/CreateModalityServic
 import { getModalityService } from '../services/modality/GetModalityService';
 import { listModalitiesService } from '../services/modality/ListModalitiesService';
 import { updateModalityService } from '../services/modality/UpdateModalityService';
+import { deleteDocumentTypeService } from '../services/documentType/DeleteDocumentTypeService';
+import { deleteModalityService } from '../services/modality/DeleteModalityService';
 
 export class ModalityController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -50,9 +52,9 @@ export class ModalityController {
   async delete(request: Request, response: Response, next: NextFunction) {
     try {
       const id = String(request.params.id);
-      // const result = await deleteDocumentTypeService.execute(id);
+      const result = await deleteModalityService.execute(id);
 
-      // return response.status(200).json(result);
+      return response.status(200).json(result);
     } catch (error) {
       return next(error);
     }
