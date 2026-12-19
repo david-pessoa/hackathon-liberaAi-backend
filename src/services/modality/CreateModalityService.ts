@@ -1,12 +1,12 @@
 import { In } from 'typeorm';
-import { CreateModalityDTO } from '../../dto/CreateModalityDTO';
+import { ModalityDTO } from '../../dto/CreateModalityDTO';
 import { AppError } from '../../middlewares/errorHandler';
 import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
 import { modalityRepository } from '../../repositories/ModalityRepository';
 import { hasItems } from '../../utils/functions';
 
 export class CreateModalityService {
-  async execute(dados: CreateModalityDTO) {
+  async execute(dados: ModalityDTO) {
     if (!dados.name) {
       throw new AppError(400, 'Nome inválido');
     }
@@ -25,8 +25,6 @@ export class CreateModalityService {
       numberOfInstallments: dados.numberOfInstallments,
     });
 
-    modalityRepository.save(modality);
-
     if (hasItems(dados.documentTypeIds)) {
       const documentTypes = await documentTypeRepository.find({
         where: {
@@ -37,8 +35,9 @@ export class CreateModalityService {
         throw new AppError(404, 'Um ou mais tipos de documentos não foram encontrados');
       }
       modality.documentTypes = documentTypes
-      await modalityRepository.save(modality)
     }
+    
+    await modalityRepository.save(modality)
     return modality
   }
 }

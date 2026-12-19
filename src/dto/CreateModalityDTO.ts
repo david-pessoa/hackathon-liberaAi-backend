@@ -1,4 +1,4 @@
-export interface CreateModalityDTO {
+export interface ModalityDTO {
   name: string;
   rate: number;
   numberOfInstallments: number;
