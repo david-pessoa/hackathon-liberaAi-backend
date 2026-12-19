@@ -1,4 +1,3 @@
-import { isEmpty } from '../../utils/functions';
 import { userRepository } from '../../repositories/UserRepository';
 
 export class ListUsersService {

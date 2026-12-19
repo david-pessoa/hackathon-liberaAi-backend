@@ -12,3 +12,6 @@ export enum RequestRisk {
   MEDIUM = 'MEDIUM',
   HIGH = 'HIGH',
 }
+
+export const isRequestStatus = (value: string): value is RequestStatus =>
+  Object.values(RequestStatus).includes(value as RequestStatus);

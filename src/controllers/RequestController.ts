@@ -1,28 +1,42 @@
 import { NextFunction, Request, Response } from 'express';
 import { createRequestService } from '../services/request/CreateRequestService';
 import { getRequestService } from '../services/request/GetRequestService';
+import { listRequestsService } from '../services/request/ListRequestsService';
 
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
     try {
       const id = String(request.params.id);
-      const docType = await getRequestService.execute(id);
+      const result = await getRequestService.execute(id);
 
-      return response.status(200).json(docType);
+      return response.status(200).json(result);
     } catch (error) {
       return next(error);
     }
   }
 
-  // async list(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const docTypeList = await listDocumentTypesService.execute();
+  async list(request: Request, response: Response, next: NextFunction) {
+    try {
+      const status = String(request.query.status ?? '');
+      const modalityId = String(request.query.modalityId ?? '');
+      const myRequests = String(request.query.myRequests ?? '');
+      const currentPage = Number(request.query.page ?? 1);
+      const pageLength = Number(request.query.limit ?? 0);
 
-  //     return response.status(200).json(docTypeList);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      // Se o usuário não passar o parâmetro myRequests (para exibir somente suas solicitações),
+      // o seu userId não será passado para o método execute() de ListRequestService
+      let loggedUserId;
+      if(myRequests === 'true') {
+        loggedUserId = request.user.id
+      }
+
+      const requestsList = await listRequestsService.execute(currentPage, pageLength, status, modalityId, loggedUserId);
+
+      return response.status(200).json(requestsList);
+    } catch (error) {
+      return next(error);
+    }
+  }
 
   async create(request: Request, response: Response, next: NextFunction) {
     try {

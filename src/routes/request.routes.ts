@@ -16,3 +16,4 @@ requestRouter.post(
 );
 
 requestRouter.get('/:id', requestController.getById.bind(requestController));
+requestRouter.get('/', requestController.list.bind(requestController));
