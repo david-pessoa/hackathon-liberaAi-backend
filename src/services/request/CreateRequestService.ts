@@ -28,6 +28,7 @@ export class CreateRequestService {
     }
 
     const loggedUser = await userRepository.findOne({
+      relations: ['role'],
       where: { id: loggedUserId },
     });
 
@@ -37,15 +38,17 @@ export class CreateRequestService {
 
     let documents: Document[] = [];
 
-    if (dados.documentIds?.length) {
+    const documentIdsList = dados.documentIds;
+
+    if (documentIdsList?.length) {
       documents = await documentRepository.find({
         where: {
-          id: In(dados.documentIds),
+          id: In(documentIdsList),
           client: { id: loggedUserId },
         },
       });
 
-      if (documents.length !== new Set(dados.documentIds).size) {
+      if (documents.length !== new Set(documentIdsList).size) {
         throw new AppError(
           404,
           'Um ou mais documentos não foram encontrados ou não pertencem ao usuário'
@@ -69,7 +72,29 @@ export class CreateRequestService {
 
     await requestRepository.save(request);
 
-    return request;
+    return {
+      request: {
+        id: request.id,
+        status: request.status,
+        risk: request.risk,
+        value: request.value,
+        purpose: request.purpose,
+        createdAt: request.createdAt,
+        client: {
+          id: request.client.id,
+          cpf: request.client.cpf,
+          name: request.client.name,
+          email: request.client.email,
+          phone: request.client.phone,
+          income: request.client.income,
+          lastAccess: request.client.lastAccess,
+          image: request.client.image ? `/api/users/${request.client.id}/image` : null,
+          role: loggedUser.role.name,
+        },
+        analyst: null,
+        modality: request.modality,
+      },
+    };
   }
 }
 export const createRequestService = new CreateRequestService();

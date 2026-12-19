@@ -751,6 +751,9 @@ paths:
             encoding:
               documents:
                 contentType: application/pdf, image/png, image/jpeg
+              documentIds:
+                style: form
+                explode: true
       responses:
         '201':
           description: Solicitação criada.

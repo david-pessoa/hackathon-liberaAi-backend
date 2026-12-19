@@ -32,11 +32,20 @@ export class RequestController {
       let documentIds: string[] | undefined;
       if (rawDocumentIds !== undefined) {
         if (Array.isArray(rawDocumentIds)) {
-          documentIds = rawDocumentIds.map(String);
+          documentIds = rawDocumentIds
+            .flatMap(value => String(value).split(','))
+            .map(value => value.trim())
+            .filter(Boolean);
         } else if (typeof rawDocumentIds === 'string' && rawDocumentIds.trim().startsWith('[')) {
-          documentIds = JSON.parse(rawDocumentIds).map(String);
+          documentIds = JSON.parse(rawDocumentIds)
+            .flatMap((value: unknown) => String(value).split(','))
+            .map((value: string) => value.trim())
+            .filter(Boolean);
         } else {
-          documentIds = [String(rawDocumentIds)];
+          documentIds = String(rawDocumentIds)
+            .split(',')
+            .map(value => value.trim())
+            .filter(Boolean);
         }
       }
 
