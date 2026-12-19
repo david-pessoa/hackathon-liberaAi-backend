@@ -411,18 +411,59 @@ components:
       properties:
         risk:
           $ref: '#/components/schemas/RequestRisk'
-        documents:
-          type: array
-          description: Arquivos de documentos enviados junto com a solicitação.
-          items:
-            type: string
-            format: binary
-        documentIds:
-          type: array
-          description: IDs de documentos já salvos no banco de dados.
-          items:
-            type: string
-            format: uuid
+        identityDocument:
+          type: string
+          format: binary
+          description: Documento de identidade
+        lastProofOfIncome:
+          type: string
+          format: binary
+          description: Último comprovante de renda
+
+        penultimateProofOfIncome:
+          type: string
+          format: binary
+          description: Penúltimo comprovante de renda
+
+        thirdToLastProofOfIncome:
+          type: string
+          format: binary
+          description: Antepenúltimo comprovante de renda
+
+        proofOfAddress:
+          type: string
+          format: binary
+          description: Comprovante de residência
+
+        bankStatement:
+          type: string
+          format: binary
+          description: Extrato bancário
+
+        authorizationForEnrollment:
+          type: string
+          format: binary
+          description: Autorização expressa para contratação e desconto no benefício
+
+        vehiclePurchaseProposalOrPriceQuote:
+          type: string
+          format: binary
+          description: Proposta de compra ou orçamento do veículo
+
+        vehicleDocument:
+          type: string
+          format: binary
+          description: Documento do Veículo
+
+        upToDatePropertyRegistrationRecord:
+          type: string
+          format: binary
+          description: Matrícula atualizada do imóvel
+        
+        currentIPTUPayment:
+          type: string
+          format: binary
+          description: Carnê ou espelho do IPTU do exercício vigente
 
     Comment:
       type: object

@@ -28,4 +28,24 @@ requestRouter.post(
 );
 
 requestRouter.get('/:id', requestController.getById.bind(requestController));
+
+requestRouter.put(
+  '/:id',
+  upload.fields([
+    { name: 'identityDocument', maxCount: 1 },
+    { name: 'lastProofOfIncome', maxCount: 1 },
+    { name: 'penultimateProofOfIncome', maxCount: 1 },
+    { name: 'thirdToLastProofOfIncome', maxCount: 1 },
+    { name: 'proofOfAddress', maxCount: 1 },
+    { name: 'bankStatement', maxCount: 1 },
+    { name: 'authorizationForEnrollment', maxCount: 1 },
+    { name: 'vehiclePurchaseProposalOrPriceQuote', maxCount: 1 },
+    { name: 'vehicleDocument', maxCount: 1 },
+    { name: 'upToDatePropertyRegistrationRecord', maxCount: 1 },
+    { name: 'currentIPTUPayment', maxCount: 1 },
+  ]),
+  authorizeRoles('CLIENT'),
+  requestController.update.bind(requestController)
+);
+
 requestRouter.get('/', requestController.list.bind(requestController));

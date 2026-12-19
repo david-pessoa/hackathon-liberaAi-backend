@@ -3,6 +3,7 @@ import { createRequestService } from '../services/request/CreateRequestService';
 import { getRequestService } from '../services/request/GetRequestService';
 import { listRequestsService } from '../services/request/ListRequestsService';
 import { UploadedUserDocument } from '../dto/CreateUserDTO';
+import { updateRequestService } from '../services/request/UpdateRequestService';
 
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -48,8 +49,6 @@ export class RequestController {
   async create(request: Request, response: Response, next: NextFunction) {
     try {
       const userId = request.user.id;
-      const rawDocumentIds = request.body.documentIds ?? request.body['documentIds[]'];
-
       const files = request.files as
         | {
             [fieldname: string]: Express.Multer.File[];
@@ -59,26 +58,6 @@ export class RequestController {
         const file = files?.[fieldname]?.[0];
         return file ? { buffer: file.buffer, originalname: file.originalname } : null;
       };
-
-      let documentIds: string[] | undefined;
-      if (rawDocumentIds !== undefined) {
-        if (Array.isArray(rawDocumentIds)) {
-          documentIds = rawDocumentIds
-            .flatMap(value => String(value).split(','))
-            .map(value => value.trim())
-            .filter(Boolean);
-        } else if (typeof rawDocumentIds === 'string' && rawDocumentIds.trim().startsWith('[')) {
-          documentIds = JSON.parse(rawDocumentIds)
-            .flatMap((value: unknown) => String(value).split(','))
-            .map((value: string) => value.trim())
-            .filter(Boolean);
-        } else {
-          documentIds = String(rawDocumentIds)
-            .split(',')
-            .map(value => value.trim())
-            .filter(Boolean);
-        }
-      }
 
       const creditRequest = await createRequestService.execute(userId, {
         ...request.body,
@@ -102,16 +81,39 @@ export class RequestController {
     }
   }
 
-  // async update(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const usuario = await updateDocumentTypeService.execute(id, request.body);
+  async update(request: Request, response: Response, next: NextFunction) {
+    try {
+      const id = String(request.params.id);
+      const files = request.files as
+        | {
+            [fieldname: string]: Express.Multer.File[];
+          }
+        | undefined;
+      const getFile = (fieldname: string): UploadedUserDocument | null => {
+        const file = files?.[fieldname]?.[0];
+        return file ? { buffer: file.buffer, originalname: file.originalname } : null;
+      };
 
-  //     response.status(200).json(usuario);
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // }
+      const usuario = await updateRequestService.execute(id, request.user.id, {
+        ...request.body,
+        identityDocument: getFile('identityDocument'),
+        lastProofOfIncome: getFile('lastProofOfIncome'),
+        penultimateProofOfIncome: getFile('penultimateProofOfIncome'),
+        thirdToLastProofOfIncome: getFile('thirdToLastProofOfIncome'),
+        proofOfAddress: getFile('proofOfAddress'),
+        bankStatement: getFile('bankStatement'),
+        authorizationForEnrollment: getFile('authorizationForEnrollment'),
+        vehiclePurchaseProposalOrPriceQuote: getFile('vehiclePurchaseProposalOrPriceQuote'),
+        vehicleDocument: getFile('vehicleDocument'),
+        upToDatePropertyRegistrationRecord: getFile('upToDatePropertyRegistrationRecord'),
+        currentIPTUPayment: getFile('currentIPTUPayment'),
+      });
+
+      response.status(200).json(usuario);
+    } catch (error) {
+      next(error);
+    }
+  }
 
   // async delete(request: Request, response: Response, next: NextFunction) {
   //   try {
