@@ -1,4 +1,3 @@
-import { AppError } from '../../middlewares/errorHandler';
 import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
 
 export class ListDocumentTypesService {

@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { createModalityService } from '../services/modality/CreateModalityService';
 import { getModalityService } from '../services/modality/GetModalityService';
+import { listModalitiesService } from '../services/modality/ListModalitiesService';
 
 export class ModalityController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -16,9 +17,9 @@ export class ModalityController {
 
   async list(request: Request, response: Response, next: NextFunction) {
     try {
-      // const docTypeList = await listDocumentTypesService.execute();
+      const docTypeList = await listModalitiesService.execute();
 
-      // return response.status(200).json(docTypeList);
+      return response.status(200).json(docTypeList);
     } catch (error) {
       return next(error);
     }

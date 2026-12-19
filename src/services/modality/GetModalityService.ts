@@ -10,6 +10,7 @@ export class GetModalityService {
     }
 
     const modality = await modalityRepository.findOne({
+      relations: ['documentTypes'],
       where: { id },
     });
 
