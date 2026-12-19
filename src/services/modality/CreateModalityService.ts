@@ -37,7 +37,7 @@ export class CreateModalityService {
         throw new AppError(404, 'Um ou mais tipos de documentos não foram encontrados');
       }
       modality.documentTypes = documentTypes
-      await modalityRepository.save(documentTypes)
+      await modalityRepository.save(modality)
     }
     return modality
   }

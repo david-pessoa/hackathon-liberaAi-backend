@@ -1,13 +1,14 @@
 import { NextFunction, Request, Response } from 'express';
 import { createModalityService } from '../services/modality/CreateModalityService';
+import { getModalityService } from '../services/modality/GetModalityService';
 
 export class ModalityController {
   async getById(request: Request, response: Response, next: NextFunction) {
     try {
       const id = String(request.params.id);
-      // const docType = await getDocumentTypeService.execute(id);
+      const docType = await getModalityService.execute(id);
 
-      // return response.status(200).json(docType);
+      return response.status(200).json(docType);
     } catch (error) {
       return next(error);
     }
