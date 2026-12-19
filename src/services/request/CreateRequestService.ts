@@ -6,8 +6,9 @@ import { modalityRepository } from '../../repositories/ModalityRepository';
 import { requestRepository } from '../../repositories/RequestRepository';
 import { userRepository } from '../../repositories/UserRepository';
 import { RequestRisk } from '../../types/TablesEnums';
-import { isUUID } from '../../utils/functions';
-import { In } from 'typeorm';
+import { getFileHash, isUUID } from '../../utils/functions';
+import path from 'node:path';
+import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
 
 export class CreateRequestService {
   async execute(loggedUserId: string, dados: CreateRequestDTO) {
@@ -28,7 +29,7 @@ export class CreateRequestService {
     }
 
     const loggedUser = await userRepository.findOne({
-      relations: ['role'],
+      relations: ['role', 'documents', 'documents.documentType'],
       where: { id: loggedUserId },
     });
 
@@ -37,22 +38,115 @@ export class CreateRequestService {
     }
 
     let documents: Document[] = [];
+    const previousUploadedDocuments = loggedUser.documents;
+    // console.log('Uploaded:', previousUploadedDocuments);
+    type DocumentField = Exclude<
+      keyof CreateRequestDTO,
+      'value' | 'modalityId' | 'purpose' | 'risk'
+    >;
 
-    const documentIdsList = dados.documentIds;
+    let docTypesSent: DocumentField[] = [];
 
-    if (documentIdsList?.length) {
-      documents = await documentRepository.find({
-        where: {
-          id: In(documentIdsList),
-          client: { id: loggedUserId },
-        },
-      });
+    if (dados.identityDocument) {
+      docTypesSent.push('identityDocument');
+    }
+    if (dados.lastProofOfIncome) {
+      docTypesSent.push('lastProofOfIncome');
+    }
+    if (dados.penultimateProofOfIncome) {
+      docTypesSent.push('penultimateProofOfIncome');
+    }
+    if (dados.thirdToLastProofOfIncome) {
+      docTypesSent.push('thirdToLastProofOfIncome');
+    }
+    if (dados.proofOfAddress) {
+      docTypesSent.push('proofOfAddress');
+    }
+    if (dados.bankStatement) {
+      docTypesSent.push('bankStatement');
+    }
+    if (dados.authorizationForEnrollment) {
+      docTypesSent.push('authorizationForEnrollment');
+    }
+    if (dados.vehiclePurchaseProposalOrPriceQuote) {
+      docTypesSent.push('vehiclePurchaseProposalOrPriceQuote');
+    }
+    if (dados.vehicleDocument) {
+      docTypesSent.push('vehicleDocument');
+    }
+    if (dados.upToDatePropertyRegistrationRecord) {
+      docTypesSent.push('upToDatePropertyRegistrationRecord');
+    }
+    if (dados.currentIPTUPayment) {
+      docTypesSent.push('currentIPTUPayment');
+    }
+    let remainingDocTypes = Array.from(docTypesSent);
+    for (const document of previousUploadedDocuments) {
+      for (const docType of docTypesSent) {
+        if (dados[docType] && document.documentType.fieldName === docType) {
+          if (getFileHash(dados[docType].buffer) === getFileHash(document.file)) {
+            documents.push(document);
+          } else {
+            const documentType = await documentTypeRepository.findOne({
+              where: {
+                fieldName: docType,
+              },
+            });
 
-      if (documents.length !== new Set(documentIdsList).size) {
-        throw new AppError(
-          404,
-          'Um ou mais documentos não foram encontrados ou não pertencem ao usuário'
-        );
+            if (!documentType) {
+              throw new AppError(
+                500,
+                'Erro interno, tipo de documento não existente no banco de dados'
+              );
+            }
+
+            const newDocument = documentRepository.create({
+              file: dados[docType].buffer,
+              fileName: dados[docType].originalname,
+              fileExtension: path
+                .extname(dados[docType].originalname)
+                .replace('.', '')
+                .toLowerCase(),
+              client: loggedUser,
+              documentType,
+            });
+
+            await documentRepository.save(newDocument);
+            documents.push(newDocument);
+          }
+          remainingDocTypes = remainingDocTypes.filter(docTypeParam => docTypeParam !== docType);
+        }
+      }
+    }
+
+    for (const remainingDocType of remainingDocTypes) {
+      if (dados[remainingDocType]) {
+        const documentType = await documentTypeRepository.findOne({
+          where: {
+            fieldName: remainingDocType,
+          },
+        });
+
+        if (!documentType) {
+          throw new AppError(
+            500,
+            'Erro interno, tipo de documento não existente no banco de dados'
+          );
+        }
+
+        const newDocument = documentRepository.create({
+          file: dados[remainingDocType].buffer,
+          fileName: dados[remainingDocType].originalname,
+          fileExtension: path
+            .extname(dados[remainingDocType].originalname)
+            .replace('.', '')
+            .toLowerCase(),
+          client: loggedUser,
+          documentType,
+        });
+
+        await documentRepository.save(newDocument);
+        documents.push(newDocument);
       }
     }
 

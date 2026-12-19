@@ -10,8 +10,20 @@ requestRouter.use(authMiddleware);
 
 requestRouter.post(
   '/',
-  upload.array('documents', 4),
-  authorizeRoles('ANALYST', 'ADMIN'),
+  upload.fields([
+    { name: 'identityDocument', maxCount: 1 },
+    { name: 'lastProofOfIncome', maxCount: 1 },
+    { name: 'penultimateProofOfIncome', maxCount: 1 },
+    { name: 'thirdToLastProofOfIncome', maxCount: 1 },
+    { name: 'proofOfAddress', maxCount: 1 },
+    { name: 'bankStatement', maxCount: 1 },
+    { name: 'authorizationForEnrollment', maxCount: 1 },
+    { name: 'vehiclePurchaseProposalOrPriceQuote', maxCount: 1 },
+    { name: 'vehicleDocument', maxCount: 1 },
+    { name: 'upToDatePropertyRegistrationRecord', maxCount: 1 },
+    { name: 'currentIPTUPayment', maxCount: 1 },
+  ]),
+  authorizeRoles('CLIENT'),
   requestController.create.bind(requestController)
 );
 

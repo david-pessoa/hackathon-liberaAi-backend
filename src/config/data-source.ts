@@ -21,6 +21,7 @@ import { IncomeNullable1797367609701 } from '../migrations/1797367609701-IncomeN
 import { DeleteRequestImageColumn1797369708200 } from '../migrations/1797369708200-DeleteRequestImageColumn';
 import { CreatePhoneColumn1797431872159 } from '../migrations/1797431872159-CreatePhoneColumn';
 import { AddCascades1797460947284 } from '../migrations/1797460947284-AddCascades';
+import { AddFieldNameToDocTypeTable1797690288152 } from '../migrations/1797690288152-AddFieldNameToDocTypeTable';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -53,6 +54,7 @@ export const AppDataSource = new DataSource({
     IncomeNullable1797367609701,
     DeleteRequestImageColumn1797369708200,
     CreatePhoneColumn1797431872159,
-    AddCascades1797460947284
+    AddCascades1797460947284,
+    AddFieldNameToDocTypeTable1797690288152
   ],
 });

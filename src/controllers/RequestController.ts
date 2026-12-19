@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { createRequestService } from '../services/request/CreateRequestService';
 import { getRequestService } from '../services/request/GetRequestService';
 import { listRequestsService } from '../services/request/ListRequestsService';
+import { UploadedUserDocument } from '../dto/CreateUserDTO';
 
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -26,11 +27,17 @@ export class RequestController {
       // Se o usuário não passar o parâmetro myRequests (para exibir somente suas solicitações),
       // o seu userId não será passado para o método execute() de ListRequestService
       let loggedUserId;
-      if(myRequests === 'true') {
-        loggedUserId = request.user.id
+      if (myRequests === 'true') {
+        loggedUserId = request.user.id;
       }
 
-      const requestsList = await listRequestsService.execute(currentPage, pageLength, status, modalityId, loggedUserId);
+      const requestsList = await listRequestsService.execute(
+        currentPage,
+        pageLength,
+        status,
+        modalityId,
+        loggedUserId
+      );
 
       return response.status(200).json(requestsList);
     } catch (error) {
@@ -41,8 +48,17 @@ export class RequestController {
   async create(request: Request, response: Response, next: NextFunction) {
     try {
       const userId = request.user.id;
-      const files = (request.files as Express.Multer.File[] | undefined) ?? [];
       const rawDocumentIds = request.body.documentIds ?? request.body['documentIds[]'];
+
+      const files = request.files as
+        | {
+            [fieldname: string]: Express.Multer.File[];
+          }
+        | undefined;
+      const getFile = (fieldname: string): UploadedUserDocument | null => {
+        const file = files?.[fieldname]?.[0];
+        return file ? { buffer: file.buffer, originalname: file.originalname } : null;
+      };
 
       let documentIds: string[] | undefined;
       if (rawDocumentIds !== undefined) {
@@ -67,11 +83,17 @@ export class RequestController {
       const creditRequest = await createRequestService.execute(userId, {
         ...request.body,
         value: Number(request.body.value),
-        documents: files.map(file => ({
-          buffer: file.buffer,
-          originalname: file.originalname,
-        })),
-        documentIds,
+        identityDocument: getFile('identityDocument'),
+        lastProofOfIncome: getFile('lastProofOfIncome'),
+        penultimateProofOfIncome: getFile('penultimateProofOfIncome'),
+        thirdToLastProofOfIncome: getFile('thirdToLastProofOfIncome'),
+        proofOfAddress: getFile('proofOfAddress'),
+        bankStatement: getFile('bankStatement'),
+        authorizationForEnrollment: getFile('authorizationForEnrollment'),
+        vehiclePurchaseProposalOrPriceQuote: getFile('vehiclePurchaseProposalOrPriceQuote'),
+        vehicleDocument: getFile('vehicleDocument'),
+        upToDatePropertyRegistrationRecord: getFile('upToDatePropertyRegistrationRecord'),
+        currentIPTUPayment: getFile('currentIPTUPayment'),
       });
 
       response.status(201).json(creditRequest);

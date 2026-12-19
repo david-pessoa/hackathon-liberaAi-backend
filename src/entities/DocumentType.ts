@@ -11,6 +11,9 @@ export class DocumentType {
   @Column({ type: 'varchar', length: 500, nullable: false })
   name!: string;
 
+  @Column({ type: 'varchar', length: 500 })
+  fieldName!: string;
+
   @ManyToMany(() => Modality, modality => modality.documentTypes, {onDelete: 'CASCADE'})
   modalities!: Modality[]
 
