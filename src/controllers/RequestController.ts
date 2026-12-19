@@ -1,17 +1,18 @@
 import { NextFunction, Request, Response } from 'express';
 import { createRequestService } from '../services/request/CreateRequestService';
+import { getRequestService } from '../services/request/GetRequestService';
 
 export class RequestController {
-  // async getById(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const docType = await getDocumentTypeService.execute(id);
+  async getById(request: Request, response: Response, next: NextFunction) {
+    try {
+      const id = String(request.params.id);
+      const docType = await getRequestService.execute(id);
 
-  //     return response.status(200).json(docType);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      return response.status(200).json(docType);
+    } catch (error) {
+      return next(error);
+    }
+  }
 
   // async list(request: Request, response: Response, next: NextFunction) {
   //   try {

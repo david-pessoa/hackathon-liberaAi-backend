@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authMiddleware } from '../middlewares/authMiddleware';
+import { authMiddleware, authorizeRoles } from '../middlewares/authMiddleware';
 import { requestController } from '../controllers/RequestController';
 import { upload } from '../middlewares/uploadMiddleware';
 
@@ -11,5 +11,8 @@ requestRouter.use(authMiddleware);
 requestRouter.post(
   '/',
   upload.array('documents', 4),
+  authorizeRoles('ANALYST', 'ADMIN'),
   requestController.create.bind(requestController)
 );
+
+requestRouter.get('/:id', requestController.getById.bind(requestController));
