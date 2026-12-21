@@ -80,7 +80,8 @@ export class ListRequestsService {
         'analyst.role',
         'modality',
         'modality.documentTypes',
-        'views'
+        'views',
+        'views.user',
       ],
       take: pageLength,
       skip,
@@ -98,7 +99,7 @@ export class ListRequestsService {
           value: request.value,
           purpose: request.purpose,
           createdAt: request.createdAt,
-          hasSeen: request.views.some(view => view.user.id === loggedUserId) ?? false,
+          hasSeen: request?.views.some(view => view.user.id === loggedUserId) ?? false,
           client: {
             id: request.client.id,
             cpf: request.client.cpf,

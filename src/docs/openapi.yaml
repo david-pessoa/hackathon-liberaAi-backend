@@ -297,6 +297,8 @@ components:
         value:
           type: number
           format: double
+        hasSeen:
+          type: boolean
         purpose:
           type: string
           nullable: true
@@ -804,6 +806,10 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: myRequests
+          in: query
+          schema:
+            type: boolean
       responses:
         '200':
           description: Solicitações paginadas.

@@ -17,7 +17,7 @@ export class Modality {
   @Column({ type: 'int', nullable: true, name: 'number_of_installments' })
   numberOfInstallments!: number | null;
 
-  @ManyToMany(() => DocumentType, documentType => documentType.documents)
+  @ManyToMany(() => DocumentType, documentType => documentType.modalities)
   @JoinTable({name: 'modality_document_type'})
   documentTypes!: DocumentType[]
 

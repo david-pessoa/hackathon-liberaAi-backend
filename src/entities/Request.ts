@@ -59,7 +59,7 @@ export class Request {
   @JoinColumn({ name: 'modality_id' })
   modality!: Modality;
 
-  @OneToMany(() => RequestView, requestView => requestView.viewedAt)
+  @OneToMany(() => RequestView, requestView => requestView.request)
   views!: RequestView[];
 
   @OneToMany(() => StatusHistory, statusHistory => statusHistory.request)

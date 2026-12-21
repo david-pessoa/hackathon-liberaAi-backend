@@ -20,25 +20,39 @@ export class GetRequestService {
       throw new AppError(404, 'ID de solicitação de crédito inexistente');
     }
 
-    const hasAlreadySeen = await requestViewRepository.findOne({
-      where: { request },
+    const loggedUser = await userRepository.findOne({
+      relations: ['role'],
+      where: { id: loggedUserId },
     });
 
-    if(!hasAlreadySeen) {
-      const loggedUser = await userRepository.findOne({
-        where: {id: loggedUserId}
-      })
+    if (!loggedUser) {
+      throw new AppError(
+        500,
+        'ID do usuário logado fornecido na requisição não existe na base de dados'
+      );
+    }
 
-      if(!loggedUser) {
-        throw new AppError(500, 'ID do usuário logado fornecido na requisição não existe na base dde dados')
-      }
+    if (loggedUser.role.name === 'CLIENT' && loggedUser.id !== request.client.id) {
+      throw new AppError(
+        403,
+        'Cliente não possui permissão para acessar esta solicitação de crédito'
+      );
+    }
 
+    const hasAlreadySeen = await requestViewRepository.findOne({
+      where: {
+        request: {id: request.id },
+        user: { id: loggedUserId },
+      },
+    });
+
+    if (!hasAlreadySeen) {
       const firstView = requestViewRepository.create({
         request,
-        user: loggedUser
-      })
+        user: loggedUser,
+      });
 
-      await requestViewRepository.save(firstView)
+      await requestViewRepository.save(firstView);
     }
 
     const client = await userRepository.findOne({
