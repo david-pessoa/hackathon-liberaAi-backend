@@ -29,7 +29,7 @@ requestRouter.post(
 
 requestRouter.get('/:id', requestController.getById.bind(requestController));
 
-requestRouter.put(
+requestRouter.patch(
   '/:id',
   upload.fields([
     { name: 'identityDocument', maxCount: 1 },

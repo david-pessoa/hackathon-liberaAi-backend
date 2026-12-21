@@ -16,6 +16,14 @@ export class UpdateRequestService {
     }
 
     const request = await requestRepository.findOne({
+      relations: [
+        'client.role',
+        'analyst.role',
+        'modality',
+        'modality.documentTypes',
+        'documents',
+        'documents.documentType',
+      ],
       where: { id: requestId },
     });
 
@@ -154,7 +162,55 @@ export class UpdateRequestService {
       }
     }
 
-    return request;
+    request.documents = documents;
+    await requestRepository.save(request)
+
+    return {
+      request: {
+        id: request.id,
+        status: request.status,
+        risk: request.risk,
+        value: request.value,
+        purpose: request.purpose,
+        createdAt: request.createdAt,
+        client: {
+          id: request.client.id,
+          cpf: request.client.cpf,
+          name: request.client.name,
+          email: request.client.email,
+          phone: request.client.phone,
+          income: request.client.income,
+          lastAccess: request.client.lastAccess,
+          image: request.client.image ? `/api/users/${request.client.id}/image` : null,
+          role: request.client.role.name,
+        },
+        analyst: request.analyst
+          ? {
+              id: request.analyst.id,
+              cpf: request.analyst.cpf,
+              name: request.analyst.name,
+              email: request.analyst.email,
+              lastAccess: request.analyst.lastAccess,
+              role: request.analyst.role.name,
+            }
+          : null,
+        modality: request.modality,
+      },
+      documents: await Promise.all(
+        request.documents.map(async document => {
+          const documentType = await documentTypeRepository.findOne({
+            where: { id: document.documentType.id },
+          });
+
+          return {
+            id: document.id,
+            documentType,
+            fileName: document.fileName,
+            fileExtension: document.fileExtension,
+          };
+        })
+      ),
+    };
   }
 }
 export const updateRequestService = new UpdateRequestService();
