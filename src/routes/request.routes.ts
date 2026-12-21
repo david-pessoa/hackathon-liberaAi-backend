@@ -8,6 +8,8 @@ export const requestRouter = Router();
 // Rota pública — qualquer um pode fazer login
 requestRouter.use(authMiddleware);
 
+requestRouter.get('/', requestController.list.bind(requestController));
+
 requestRouter.post(
   '/',
   upload.fields([
@@ -25,6 +27,12 @@ requestRouter.post(
   ]),
   authorizeRoles('CLIENT'),
   requestController.create.bind(requestController)
+);
+
+requestRouter.patch(
+  '/:id/assignment',
+  authorizeRoles('ANALYST', 'ADMIN'),
+  requestController.assignAnalystById.bind(requestController)
 );
 
 requestRouter.get('/:id', requestController.getById.bind(requestController));
@@ -53,5 +61,3 @@ requestRouter.delete(
   authorizeRoles('ADMIN'),
   requestController.delete.bind(requestController)
 );
-
-requestRouter.get('/', requestController.list.bind(requestController));

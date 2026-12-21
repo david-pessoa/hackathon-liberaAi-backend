@@ -5,6 +5,7 @@ import { listRequestsService } from '../services/request/ListRequestsService';
 import { UploadedUserDocument } from '../dto/CreateUserDTO';
 import { updateRequestService } from '../services/request/UpdateRequestService';
 import { deleteRequestService } from '../services/request/DeleteRequestService';
+import { assignAnalystToRequestService } from '../services/request/AssignAnalystToRequestService';
 
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -120,6 +121,17 @@ export class RequestController {
     try {
       const id = String(request.params.id);
       const result = await deleteRequestService.execute(id);
+
+      return response.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async assignAnalystById(request: Request, response: Response, next: NextFunction) {
+    try {
+      const requestId = String(request.params.id);
+      const result = await assignAnalystToRequestService.execute(requestId, request.body.analystId, request.user.id);
 
       return response.status(200).json(result);
     } catch (error) {
