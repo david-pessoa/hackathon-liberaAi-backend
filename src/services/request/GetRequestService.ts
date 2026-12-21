@@ -1,22 +1,44 @@
 import { AppError } from '../../middlewares/errorHandler';
 import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
 import { requestRepository } from '../../repositories/RequestRepository';
+import { requestViewRepository } from '../../repositories/RequestViewRepository';
 import { userRepository } from '../../repositories/UserRepository';
 import { isUUID } from '../../utils/functions';
 
 export class GetRequestService {
-  async execute(id: string) {
-    if (!isUUID(id)) {
+  async execute(requestId: string, loggedUserId: string) {
+    if (!isUUID(requestId)) {
       throw new AppError(400, 'ID de solicitação de crédito inválido');
     }
 
     const request = await requestRepository.findOne({
       relations: ['client', 'analyst', 'modality', 'documents', 'documents.documentType'],
-      where: { id },
+      where: { id: requestId },
     });
 
     if (!request) {
       throw new AppError(404, 'ID de solicitação de crédito inexistente');
+    }
+
+    const hasAlreadySeen = await requestViewRepository.findOne({
+      where: { request },
+    });
+
+    if(!hasAlreadySeen) {
+      const loggedUser = await userRepository.findOne({
+        where: {id: loggedUserId}
+      })
+
+      if(!loggedUser) {
+        throw new AppError(500, 'ID do usuário logado fornecido na requisição não existe na base dde dados')
+      }
+
+      const firstView = requestViewRepository.create({
+        request,
+        user: loggedUser
+      })
+
+      await requestViewRepository.save(firstView)
     }
 
     const client = await userRepository.findOne({
@@ -36,6 +58,7 @@ export class GetRequestService {
         risk: request.risk,
         value: request.value,
         purpose: request.purpose,
+        hasSeen: true,
         client: {
           id: request.client.id,
           cpf: request.client.cpf,

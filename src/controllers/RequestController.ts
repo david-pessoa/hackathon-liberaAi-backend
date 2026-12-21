@@ -9,8 +9,8 @@ import { deleteRequestService } from '../services/request/DeleteRequestService';
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
     try {
-      const id = String(request.params.id);
-      const result = await getRequestService.execute(id);
+      const requestId = String(request.params.id);
+      const result = await getRequestService.execute(requestId, request.user.id);
 
       return response.status(200).json(result);
     } catch (error) {
