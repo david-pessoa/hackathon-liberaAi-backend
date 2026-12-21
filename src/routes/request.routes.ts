@@ -48,4 +48,10 @@ requestRouter.patch(
   requestController.update.bind(requestController)
 );
 
+requestRouter.delete(
+  '/:id',
+  authorizeRoles('ADMIN'),
+  requestController.delete.bind(requestController)
+);
+
 requestRouter.get('/', requestController.list.bind(requestController));

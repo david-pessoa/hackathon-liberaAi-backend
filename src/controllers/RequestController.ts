@@ -4,6 +4,7 @@ import { getRequestService } from '../services/request/GetRequestService';
 import { listRequestsService } from '../services/request/ListRequestsService';
 import { UploadedUserDocument } from '../dto/CreateUserDTO';
 import { updateRequestService } from '../services/request/UpdateRequestService';
+import { deleteRequestService } from '../services/request/DeleteRequestService';
 
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -115,16 +116,16 @@ export class RequestController {
     }
   }
 
-  // async delete(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const result = await deleteDocumentTypeService.execute(id);
+  async delete(request: Request, response: Response, next: NextFunction) {
+    try {
+      const id = String(request.params.id);
+      const result = await deleteRequestService.execute(id);
 
-  //     return response.status(200).json(result);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      return response.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 export const requestController = new RequestController();
