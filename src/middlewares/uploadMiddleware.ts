@@ -6,6 +6,7 @@ const allowedDocumentTypes = new Set([
   'image/png',
   'image/jpeg',
   'image/jpg',
+  'text/csv'
 ]);
 
 export const upload = multer({

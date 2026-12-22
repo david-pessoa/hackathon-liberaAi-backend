@@ -13,6 +13,8 @@ documentRouter.get(
   documentController.listAll.bind(documentController)
 );
 
+documentRouter.get('/file/:id', documentController.getDocumentFile.bind(documentController));
+
 documentRouter.get('/:id', documentController.getById.bind(documentController));
 
 documentRouter.put(

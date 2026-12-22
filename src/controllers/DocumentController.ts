@@ -6,6 +6,7 @@ import { listAllDocumentsService } from '../services/documents/ListAllDocumentsS
 import { getDocumentService } from '../services/documents/GetDocumentService';
 import { updateDocumentService } from '../services/documents/UpdateDocumentService';
 import { deleteDocumentService } from '../services/documents/DeleteDocumentService';
+import { getDocumentFileService } from '../services/documents/GetDocumentFileService';
 
 export class DocumentController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -100,6 +101,34 @@ export class DocumentController {
       return next(error);
     }
   }
+
+  async getDocumentFile(request: Request, response: Response, next: NextFunction) {
+    try {
+      const id = String(request.params.id);
+      const { file, fileExtension } = await getDocumentFileService.execute(id);
+
+      const mimeTypes: Record<string, string> = {
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        png: 'image/png',
+        pdf: 'application/pdf',
+        csv: 'text/csv'
+      };
+
+      const mimeType = mimeTypes[fileExtension];
+
+      if (!mimeType) {
+        return response.status(415).json({
+          message: 'Formato de arquivo não suportado',
+        });
+      }
+
+      response.type(mimeType);
+      return response.send(file);
+    } catch (error) {
+      return next(error);
+    }
+    }
 }
 
 export const documentController = new DocumentController();
