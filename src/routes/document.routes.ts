@@ -11,3 +11,5 @@ documentRouter.get(
   authorizeRoles('ANALYST', 'ADMIN'),
   documentController.listAll.bind(documentController)
 );
+
+documentRouter.get('/:id', documentController.getById.bind(documentController));

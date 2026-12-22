@@ -3,18 +3,19 @@ import { UploadedUserDocument } from '../dto/CreateUserDTO';
 import { uploadDocumentService } from '../services/documents/UploadDocumentService';
 import { listUserDocumentsService } from '../services/documents/ListUserDocumentsService';
 import { listAllDocumentsService } from '../services/documents/ListAllDocumentsService';
+import { getDocumentService } from '../services/documents/GetDocumentService';
 
 export class DocumentController {
-  // async getById(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const docType = await getDocumentTypeService.execute(id);
+  async getById(request: Request, response: Response, next: NextFunction) {
+    try {
+      const docId = String(request.params.id);
+      const document = await getDocumentService.execute(docId, request.user.id);
 
-  //     return response.status(200).json(docType);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      return response.status(200).json(document);
+    } catch (error) {
+      return next(error);
+    }
+  }
 
   async listUserDocuments(request: Request, response: Response, next: NextFunction) {
     try {
