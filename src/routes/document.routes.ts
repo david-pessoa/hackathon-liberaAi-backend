@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authMiddleware, authorizeRoles } from '../middlewares/authMiddleware';
 import { documentController } from '../controllers/DocumentController';
+import { upload } from '../middlewares/uploadMiddleware';
 
 export const documentRouter = Router();
 
@@ -13,3 +14,8 @@ documentRouter.get(
 );
 
 documentRouter.get('/:id', documentController.getById.bind(documentController));
+documentRouter.put(
+  '/:id',
+  upload.fields([{ name: 'file', maxCount: 1 }]),
+  documentController.update.bind(documentController)
+);

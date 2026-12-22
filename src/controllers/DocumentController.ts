@@ -4,6 +4,7 @@ import { uploadDocumentService } from '../services/documents/UploadDocumentServi
 import { listUserDocumentsService } from '../services/documents/ListUserDocumentsService';
 import { listAllDocumentsService } from '../services/documents/ListAllDocumentsService';
 import { getDocumentService } from '../services/documents/GetDocumentService';
+import { updateDocumentService } from '../services/documents/UpdateDocumentService';
 
 export class DocumentController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -63,16 +64,26 @@ export class DocumentController {
     }
   }
 
-  // async update(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const usuario = await updateDocumentTypeService.execute(id, request.body);
+  async update(request: Request, response: Response, next: NextFunction) {
+    try {
+      const files = request.files as
+        | {
+            [fieldname: string]: Express.Multer.File[];
+          }
+        | undefined;
+      const getFile = (fieldname: string): UploadedUserDocument | null => {
+        const file = files?.[fieldname]?.[0];
+        return file ? { buffer: file.buffer, originalname: file.originalname } : null;
+      };
 
-  //     response.status(200).json(usuario);
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // }
+      const docId = String(request.params.id);
+      const usuario = await updateDocumentService.execute(docId, {...request.body, file: getFile('file')}, request.user.id);
+
+      response.status(200).json(usuario);
+    } catch (error) {
+      next(error);
+    }
+  }
 
   // async delete(request: Request, response: Response, next: NextFunction) {
   //   try {
