@@ -30,6 +30,9 @@ export class UpdateUserService {
     if (dados.income) {
       usuario.income = dados.income;
     }
+    if (dados.phone) {
+      usuario.phone = dados.phone;
+    }
 
     if (dados.cpf && dados.cpf !== usuario.cpf) {
       const usuarioComCPF = await userRepository.findOne({

@@ -5,6 +5,7 @@ export interface UpdateUserDTO {
   cpf?: string;
   email?: string;
   income?: number;
+  phone?: string
   password?: string;
   role?: string;
   image?: Buffer | null;
