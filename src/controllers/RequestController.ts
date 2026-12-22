@@ -7,6 +7,7 @@ import { updateRequestService } from '../services/request/UpdateRequestService';
 import { deleteRequestService } from '../services/request/DeleteRequestService';
 import { assignAnalystToRequestService } from '../services/request/AssignAnalystToRequestService';
 import { changeRequestStatusService } from '../services/request/ChangeRequestStatusService';
+import { getStatusHistoryService } from '../services/request/GetStatusHistoryService';
 
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -146,6 +147,17 @@ export class RequestController {
       const result = await changeRequestStatusService.execute(requestId, request.user.id, request.body);
 
       return response.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async getRequestStatusHistoryById(request: Request, response: Response, next: NextFunction) {
+    try {
+      const requestId = String(request.params.id);
+      const statusHistory = await getStatusHistoryService.execute(requestId);
+
+      return response.status(200).json(statusHistory);
     } catch (error) {
       return next(error);
     }

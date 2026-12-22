@@ -29,10 +29,7 @@ requestRouter.post(
   requestController.create.bind(requestController)
 );
 
-requestRouter.patch(
-  '/:id/assignment',
-  requestController.assignAnalystById.bind(requestController)
-);
+requestRouter.patch('/:id/assignment', requestController.assignAnalystById.bind(requestController));
 
 requestRouter.patch(
   '/:id/status',
@@ -64,4 +61,9 @@ requestRouter.delete(
   '/:id',
   authorizeRoles('ADMIN'),
   requestController.delete.bind(requestController)
+);
+
+requestRouter.get(
+  '/:id/status-history',
+  requestController.getRequestStatusHistoryById.bind(requestController)
 );
