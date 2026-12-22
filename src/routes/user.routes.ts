@@ -20,6 +20,13 @@ userRouter.post(
 userRouter.use(authMiddleware);
 
 userRouter.get('/', userController.list.bind(userController));
+
+userRouter.get(
+  '/documents',
+  authorizeRoles('CLIENT', 'ADMIN'),
+  documentController.listUserDocuments.bind(documentController)
+);
+
 userRouter.get('/:id/image', userController.getUserImage);
 
 userRouter.get('/:id', userController.getById.bind(userController));
