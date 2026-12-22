@@ -1,0 +1,76 @@
+import { NextFunction, Request, Response } from 'express';
+import { UploadedUserDocument } from '../dto/CreateUserDTO';
+import { uploadDocumentService } from '../services/documents/UploadDocumentService';
+
+export class DocumentController {
+  // async getById(request: Request, response: Response, next: NextFunction) {
+  //   try {
+  //     const id = String(request.params.id);
+  //     const docType = await getDocumentTypeService.execute(id);
+
+  //     return response.status(200).json(docType);
+  //   } catch (error) {
+  //     return next(error);
+  //   }
+  // }
+
+  // async list(request: Request, response: Response, next: NextFunction) {
+  //   try {
+  //     const docTypeList = await listDocumentTypesService.execute();
+
+  //     return response.status(200).json(docTypeList);
+  //   } catch (error) {
+  //     return next(error);
+  //   }
+  // }
+
+  async create(request: Request, response: Response, next: NextFunction) {
+    try {
+      const files = request.files as
+        | {
+            [fieldname: string]: Express.Multer.File[];
+          }
+        | undefined;
+      const getFile = (fieldname: string): UploadedUserDocument | null => {
+        const file = files?.[fieldname]?.[0];
+        return file ? { buffer: file.buffer, originalname: file.originalname } : null;
+      };
+
+      const uploadedFile = await uploadDocumentService.execute(
+        {
+          ...request.body,
+          file: getFile('file'),
+        },
+        request.user.id
+      );
+
+      response.status(201).json(uploadedFile);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // async update(request: Request, response: Response, next: NextFunction) {
+  //   try {
+  //     const id = String(request.params.id);
+  //     const usuario = await updateDocumentTypeService.execute(id, request.body);
+
+  //     response.status(200).json(usuario);
+  //   } catch (error) {
+  //     next(error);
+  //   }
+  // }
+
+  // async delete(request: Request, response: Response, next: NextFunction) {
+  //   try {
+  //     const id = String(request.params.id);
+  //     const result = await deleteDocumentTypeService.execute(id);
+
+  //     return response.status(200).json(result);
+  //   } catch (error) {
+  //     return next(error);
+  //   }
+  // }
+}
+
+export const documentController = new DocumentController();

@@ -67,7 +67,7 @@ export class ChangeRequestStatusService {
         dados.status !== RequestStatus.PENDING_DOCUMENTATION &&
         dados.status !== RequestStatus.REJECTED &&
         dados.status !== RequestStatus.CANCELLED &&
-        dados.status !== RequestStatus.CONTRACTED
+        dados.status !== RequestStatus.APPROVED
       ) || (
         request.status === RequestStatus.PENDING_DOCUMENTATION &&
         dados.status !== RequestStatus.UNDER_ANALYSIS &&

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { userController } from '../controllers/UserController';
 import { authMiddleware, authorizeRoles } from '../middlewares/authMiddleware';
 import { upload } from '../middlewares/uploadMiddleware';
+import { documentController } from '../controllers/DocumentController';
 
 export const userRouter = Router();
 
@@ -31,3 +32,10 @@ userRouter.patch(
 );
 
 userRouter.delete('/:id', authorizeRoles('ADMIN'), userController.delete.bind(userController));
+
+// Rotas de criação e listagem de documentos do usuário
+userRouter.post(
+  ':id/documents',
+  authorizeRoles('CLIENT', 'ADMIN'),
+  documentController.create.bind(documentController)
+);
