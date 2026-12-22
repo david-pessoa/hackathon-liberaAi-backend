@@ -1,8 +1,13 @@
-import { Router } from "express";
-import { authMiddleware } from "../middlewares/authMiddleware";
+import { Router } from 'express';
+import { authMiddleware, authorizeRoles } from '../middlewares/authMiddleware';
+import { documentController } from '../controllers/DocumentController';
 
-export const documentRouter = Router()
+export const documentRouter = Router();
 
-documentRouter.use(authMiddleware)
+documentRouter.use(authMiddleware);
 
-// documentRouter.get('/')
+documentRouter.get(
+  '/',
+  authorizeRoles('ANALYST', 'ADMIN'),
+  documentController.listAll.bind(documentController)
+);
