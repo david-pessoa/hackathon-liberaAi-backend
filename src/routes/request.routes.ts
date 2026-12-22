@@ -31,8 +31,12 @@ requestRouter.post(
 
 requestRouter.patch(
   '/:id/assignment',
-  authorizeRoles('ANALYST', 'ADMIN'),
   requestController.assignAnalystById.bind(requestController)
+);
+
+requestRouter.patch(
+  '/:id/status',
+  requestController.changeRequestStatusById.bind(requestController)
 );
 
 requestRouter.get('/:id', requestController.getById.bind(requestController));

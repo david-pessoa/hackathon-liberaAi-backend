@@ -18,7 +18,7 @@ export class StatusHistory {
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @Column()
+  @Column({ nullable: true })
   observation!: string;
 
   @Column({
@@ -33,7 +33,7 @@ export class StatusHistory {
     enum: RequestStatus,
     default: RequestStatus.UNDER_ANALYSIS,
   })
-  newStatus!: Request;
+  newStatus!: RequestStatus;
 
   @ManyToOne(() => Request, request => request.statusHistory, {
     nullable: false,

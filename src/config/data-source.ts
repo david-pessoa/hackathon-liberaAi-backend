@@ -22,6 +22,8 @@ import { DeleteRequestImageColumn1797369708200 } from '../migrations/17973697082
 import { CreatePhoneColumn1797431872159 } from '../migrations/1797431872159-CreatePhoneColumn';
 import { AddCascades1797460947284 } from '../migrations/1797460947284-AddCascades';
 import { AddFieldNameToDocTypeTable1797690288152 } from '../migrations/1797690288152-AddFieldNameToDocTypeTable';
+import { AddRejectedStatus1797901521266 } from '../migrations/1797901521266-AddRejectedStatus';
+import { FixStatusHistoryTable1797904955722 } from '../migrations/1797904955722-fixStatusHistoryTable';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -55,6 +57,8 @@ export const AppDataSource = new DataSource({
     DeleteRequestImageColumn1797369708200,
     CreatePhoneColumn1797431872159,
     AddCascades1797460947284,
-    AddFieldNameToDocTypeTable1797690288152
+    AddFieldNameToDocTypeTable1797690288152,
+    AddRejectedStatus1797901521266,
+    FixStatusHistoryTable1797904955722
   ],
 });

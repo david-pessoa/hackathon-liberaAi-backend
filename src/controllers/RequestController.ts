@@ -6,6 +6,7 @@ import { UploadedUserDocument } from '../dto/CreateUserDTO';
 import { updateRequestService } from '../services/request/UpdateRequestService';
 import { deleteRequestService } from '../services/request/DeleteRequestService';
 import { assignAnalystToRequestService } from '../services/request/AssignAnalystToRequestService';
+import { changeRequestStatusService } from '../services/request/ChangeRequestStatusService';
 
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -132,6 +133,17 @@ export class RequestController {
     try {
       const requestId = String(request.params.id);
       const result = await assignAnalystToRequestService.execute(requestId, request.body.analystId, request.user.id);
+
+      return response.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async changeRequestStatusById(request: Request, response: Response, next: NextFunction) {
+    try {
+      const requestId = String(request.params.id);
+      const result = await changeRequestStatusService.execute(requestId, request.user.id, request.body);
 
       return response.status(200).json(result);
     } catch (error) {

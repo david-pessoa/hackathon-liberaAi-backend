@@ -5,6 +5,7 @@ export enum RequestStatus {
   APPROVED = 'APPROVED',
   CONTRACTED = 'CONTRACTED',
   CANCELLED = 'CANCELLED',
+  REJECTED = 'REJECTED'
 }
 
 export enum RequestRisk {
