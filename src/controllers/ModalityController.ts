@@ -10,9 +10,9 @@ export class ModalityController {
   async getById(request: Request, response: Response, next: NextFunction) {
     try {
       const id = String(request.params.id);
-      const docType = await getModalityService.execute(id);
+      const modality = await getModalityService.execute(id);
 
-      return response.status(200).json(docType);
+      return response.status(200).json(modality);
     } catch (error) {
       return next(error);
     }
@@ -20,9 +20,9 @@ export class ModalityController {
 
   async list(request: Request, response: Response, next: NextFunction) {
     try {
-      const docTypeList = await listModalitiesService.execute();
+      const modalityList = await listModalitiesService.execute();
 
-      return response.status(200).json(docTypeList);
+      return response.status(200).json(modalityList);
     } catch (error) {
       return next(error);
     }
@@ -30,9 +30,9 @@ export class ModalityController {
 
   async create(request: Request, response: Response, next: NextFunction) {
     try {
-      const docType = await createModalityService.execute(request.body);
+      const modality = await createModalityService.execute(request.body);
 
-      response.status(201).json(docType);
+      response.status(201).json(modality);
     } catch (error) {
       next(error);
     }
@@ -41,9 +41,9 @@ export class ModalityController {
   async update(request: Request, response: Response, next: NextFunction) {
     try {
       const id = String(request.params.id);
-      const usuario = await updateModalityService.execute(id, request.body);
+      const modality = await updateModalityService.execute(id, request.body);
 
-      response.status(200).json(usuario);
+      response.status(200).json(modality);
     } catch (error) {
       next(error);
     }

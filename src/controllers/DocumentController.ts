@@ -5,6 +5,7 @@ import { listUserDocumentsService } from '../services/documents/ListUserDocument
 import { listAllDocumentsService } from '../services/documents/ListAllDocumentsService';
 import { getDocumentService } from '../services/documents/GetDocumentService';
 import { updateDocumentService } from '../services/documents/UpdateDocumentService';
+import { deleteDocumentService } from '../services/documents/DeleteDocumentService';
 
 export class DocumentController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -77,24 +78,28 @@ export class DocumentController {
       };
 
       const docId = String(request.params.id);
-      const usuario = await updateDocumentService.execute(docId, {...request.body, file: getFile('file')}, request.user.id);
+      const document = await updateDocumentService.execute(
+        docId,
+        { ...request.body, file: getFile('file') },
+        request.user.id
+      );
 
-      response.status(200).json(usuario);
+      response.status(200).json(document);
     } catch (error) {
       next(error);
     }
   }
 
-  // async delete(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const result = await deleteDocumentTypeService.execute(id);
+  async delete(request: Request, response: Response, next: NextFunction) {
+    try {
+      const id = String(request.params.id);
+      const result = await deleteDocumentService.execute(id, request.user.id);
 
-  //     return response.status(200).json(result);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      return response.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 export const documentController = new DocumentController();

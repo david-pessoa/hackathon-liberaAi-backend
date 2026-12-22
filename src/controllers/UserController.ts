@@ -68,7 +68,6 @@ export class UserController {
   async update(request: Request, response: Response, next: NextFunction) {
     try {
       const id = String(request.params.id);
-      const usuarioLogado = request.user;
       const usuario = await updateUserService.execute(
         id,
         {

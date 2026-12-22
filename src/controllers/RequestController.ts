@@ -97,7 +97,7 @@ export class RequestController {
         return file ? { buffer: file.buffer, originalname: file.originalname } : null;
       };
 
-      const usuario = await updateRequestService.execute(id, request.user.id, {
+      const updatedRequest = await updateRequestService.execute(id, request.user.id, {
         ...request.body,
         identityDocument: getFile('identityDocument'),
         lastProofOfIncome: getFile('lastProofOfIncome'),
@@ -112,7 +112,7 @@ export class RequestController {
         currentIPTUPayment: getFile('currentIPTUPayment'),
       });
 
-      response.status(200).json(usuario);
+      response.status(200).json(updatedRequest);
     } catch (error) {
       next(error);
     }

@@ -14,8 +14,11 @@ documentRouter.get(
 );
 
 documentRouter.get('/:id', documentController.getById.bind(documentController));
+
 documentRouter.put(
   '/:id',
   upload.fields([{ name: 'file', maxCount: 1 }]),
   documentController.update.bind(documentController)
 );
+
+documentRouter.delete('/:id', documentController.delete.bind(documentController));

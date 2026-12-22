@@ -40,9 +40,9 @@ export class DocumentTypeController {
   async update(request: Request, response: Response, next: NextFunction) {
     try {
       const id = String(request.params.id);
-      const usuario = await updateDocumentTypeService.execute(id, request.body);
+      const docType = await updateDocumentTypeService.execute(id, request.body);
 
-      response.status(200).json(usuario);
+      response.status(200).json(docType);
     } catch (error) {
       next(error);
     }
