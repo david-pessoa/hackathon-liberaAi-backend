@@ -4,10 +4,11 @@ import { documentRepository } from '../../repositories/DocumentRepository';
 import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
 import { UploadDocumentDTO } from '../../dto/UploadDocumentDTO';
 import path from 'node:path';
+import { isUUID } from '../../utils/functions';
 
 export class UploadDocumentService {
   async execute(dados: UploadDocumentDTO, loggedUserId: string) {
-    if (!dados.documentTypeId) {
+    if (!isUUID(dados.documentTypeId)) {
       throw new AppError(400, 'ID de tipo de documento inválido');
     }
 

@@ -742,8 +742,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /users/{id}/documents:
-    parameters: [{ $ref: '#/components/parameters/Id' }]
+  /users/documents:
     get:
       tags: [Documentos]
       summary: Lista os documentos de um usuário

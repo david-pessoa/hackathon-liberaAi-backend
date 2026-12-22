@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { UploadedUserDocument } from '../dto/CreateUserDTO';
 import { uploadDocumentService } from '../services/documents/UploadDocumentService';
+import { listUserDocumentsService } from '../services/documents/ListUserDocumentsService';
 
 export class DocumentController {
   // async getById(request: Request, response: Response, next: NextFunction) {
@@ -14,15 +15,15 @@ export class DocumentController {
   //   }
   // }
 
-  // async list(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const docTypeList = await listDocumentTypesService.execute();
+  async listUserDocuments(request: Request, response: Response, next: NextFunction) {
+    try {
+      const userDocumentsList = await listUserDocumentsService.execute(request.user.id);
 
-  //     return response.status(200).json(docTypeList);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      return response.status(200).json(userDocumentsList);
+    } catch (error) {
+      return next(error);
+    }
+  }
 
   async create(request: Request, response: Response, next: NextFunction) {
     try {

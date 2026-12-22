@@ -35,7 +35,8 @@ userRouter.delete('/:id', authorizeRoles('ADMIN'), userController.delete.bind(us
 
 // Rotas de criação e listagem de documentos do usuário
 userRouter.post(
-  ':id/documents',
+  '/documents',
+  upload.fields([{ name: 'file', maxCount: 1 }]),
   authorizeRoles('CLIENT', 'ADMIN'),
   documentController.create.bind(documentController)
 );
