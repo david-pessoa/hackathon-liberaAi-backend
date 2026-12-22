@@ -239,6 +239,9 @@ components:
         fileExtension:
           type: string
           example: pdf
+        filePath:
+          type: string
+          example: /api/documents/file/4e74bca8-27dd-42de-9d85-6e9dd3a9e3b1
         fileName:
           type: string
           example: comprovante.pdf

@@ -63,6 +63,7 @@ export class UpdateDocumentService {
       id: document.id,
       fileExtension: document.fileExtension,
       fileName: document.fileName,
+      filePath: `/api/documents/file/${document.id}`,
       client: {
         id: document.client.id,
         cpf: document.client.cpf,

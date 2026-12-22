@@ -28,6 +28,7 @@ export class ListUserDocumentsService {
         id: doc.id,
         fileExtension: doc.fileExtension,
         fileName: doc.fileName,
+        filePath: `/api/documents/file/${doc.id}`,
         client: {
           id: doc.client.id,
           cpf: doc.client.cpf,

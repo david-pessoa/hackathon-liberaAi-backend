@@ -51,6 +51,7 @@ export class UploadDocumentService {
       id: uploadedDocument.id,
       fileExtension: uploadedDocument.fileExtension,
       fileName: uploadedDocument.fileName,
+      filePath: `/api/documents/file/${uploadedDocument.id}`,
       client: {
         id: loggedUser.id,
         cpf: loggedUser.cpf,

@@ -105,6 +105,7 @@ export class GetRequestService {
             return {
               id: document.id,
               documentType,
+              filePath: `/api/documents/file/${document.id}`,
               fileName: document.fileName,
               fileExtension: document.fileExtension,
             };
