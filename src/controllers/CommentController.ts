@@ -1,18 +1,19 @@
 import { NextFunction, Request, Response } from 'express';
 import { createCommentService } from '../services/comments/CreateCommentService';
 import { listCommentsService } from '../services/comments/ListCommentsService';
+import { getCommentService } from '../services/comments/GetCommentService';
 
 export class CommentController {
-  // async getById(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const docType = await getDocumentTypeService.execute(id);
+  async getById(request: Request, response: Response, next: NextFunction) {
+    try {
+      const commentId = String(request.params.id);
+      const comment = await getCommentService.execute(commentId, request.user.id);
 
-  //     return response.status(200).json(docType);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      return response.status(200).json(comment);
+    } catch (error) {
+      return next(error);
+    }
+  }
 
   async list(request: Request, response: Response, next: NextFunction) {
     try {
