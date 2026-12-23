@@ -556,8 +556,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
+              examples:
+                cpfOuSenhaInvalidos:
+                  summary: CPF ou senha inválidos
+                  value:
+                    message: CPF ou senha inválidos
+                senhaInvalida:
+                  summary: Senha inválida
+                  value:
+                    message: Senha inválida
   /auth/logout:
     post:
       tags: [Autenticação]
@@ -595,8 +608,24 @@ paths:
                   email: maria@email.com
                   image: /api/users/2a8c2b4e-61f7-4f8b-9c1a-6f0b8c5a1201/image
         '401':
-          $ref: '#/components/responses/Unauthorized'
-
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
   /users:
     get:
       tags: [Usuários]
@@ -637,7 +666,24 @@ paths:
                   pagination:
                     $ref: '#/components/schemas/Pagination'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
     post:
       tags: [Usuários]
       summary: Cria usuário
@@ -670,13 +716,49 @@ paths:
                     type: string
                   user:
                     $ref: '#/components/schemas/User'
-        '409':
-          description: CPF ou e-mail já cadastrado.
+        '400':
+          description: |-
+            Tipo de arquivo inválido para {fieldname}
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
+        '403':
+          description: |-
+            Cliente não pode criar contas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                roleNaoEncontrada:
+                  summary: Role não encontrada
+                  value:
+                    message: Role não encontrada
+                tipoDeDocumentoNaoEncontradoDocumenttypename:
+                  summary: 'Tipo de documento não encontrado: {documentTypeName}'
+                  value:
+                    message: 'Tipo de documento não encontrado: {documentTypeName}'
+        '409':
+          description: |-
+            O email ou CPF utilizado já está cadastrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: |-
+            Role padrão CLIENT não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /users/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
@@ -690,8 +772,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '400':
+          description: |-
+            ID de usuário inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: |-
+            Usuário não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     patch:
       tags: [Usuários]
       summary: Atualiza usuário
@@ -709,10 +822,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeUsuarioNaoEncontrado:
+                  summary: ID de usuário não encontrado
+                  value:
+                    message: ID de usuário não encontrado
+                jaExisteUmUsuarioCadastradoComEsseCpf:
+                  summary: Já existe um usuário cadastrado com esse CPF
+                  value:
+                    message: Já existe um usuário cadastrado com esse CPF
+                jaExisteUmUsuarioCadastradoComEsseEmail:
+                  summary: Já existe um usuário cadastrado com esse email
+                  value:
+                    message: Já existe um usuário cadastrado com esse email
+                roleNaoEncontrada:
+                  summary: Role não encontrada
+                  value:
+                    message: Role não encontrada
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
         '403':
-          description: Usuário sem permissão.
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            Usuário não encontrado
           content:
             application/json:
               schema:
@@ -728,7 +889,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
+        '400':
+          description: |-
+            ID de usuário inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            Usuário não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /users/{id}/image:
     get:
       tags: [Usuários]
@@ -742,9 +942,39 @@ paths:
             image/jpeg: { schema: { type: string, format: binary } }
             image/png: { schema: { type: string, format: binary } }
             image/webp: { schema: { type: string, format: binary } }
+        '400':
+          description: |-
+            ID de usuário inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
         '404':
-          $ref: '#/components/responses/NotFound'
-
+          description: |-
+            Usuário não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /users/documents:
     get:
       tags: [Documentos]
@@ -759,8 +989,39 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Document'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: |-
+            ID de usuário logado não existe na base de dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
       tags: [Documentos]
       summary: Cria documento para um usuário
@@ -787,9 +1048,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Document'
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tipoDeArquivoInvalidoParaFieldname:
+                  summary: Tipo de arquivo inválido para {fieldname}
+                  value:
+                    message: Tipo de arquivo inválido para {fieldname}
+                idDeTipoDeDocumentoInvalido:
+                  summary: ID de tipo de documento inválido
+                  value:
+                    message: ID de tipo de documento inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '404':
-          $ref: '#/components/responses/NotFound'
-
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeTipoDeDocumentoInexistente:
+                  summary: ID de tipo de documento inexistente
+                  value:
+                    message: ID de tipo de documento inexistente
+                arquivoNaoEncontrado:
+                  summary: Arquivo não encontrado
+                  value:
+                    message: Arquivo não encontrado
+        '500':
+          description: |-
+            ID de usuário logado não existe na base de dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /requests:
     get:
       tags: [Solicitações]
@@ -826,6 +1147,47 @@ paths:
                       $ref: '#/components/schemas/Request'
                   pagination:
                     $ref: '#/components/schemas/Pagination'
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                statusDeSolicitacaoInvalido:
+                  summary: Status de solicitação inválido
+                  value:
+                    message: Status de solicitação inválido
+                idDeModalidadeInvalido:
+                  summary: ID de modalidade inválido
+                  value:
+                    message: ID de modalidade inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '404':
+          description: |-
+            ID de modalidade inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
       tags: [Solicitações]
       summary: Cria solicitação
@@ -851,6 +1213,73 @@ paths:
               schema:
                 $ref: '#/components/schemas/RequestWithDocuments'
 
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tipoDeArquivoInvalidoParaFieldname:
+                  summary: Tipo de arquivo inválido para {fieldname}
+                  value:
+                    message: Tipo de arquivo inválido para {fieldname}
+                valorSolicitadoInvalido:
+                  summary: Valor solicitado inválido
+                  value:
+                    message: Valor solicitado inválido
+                idDeModalidadeInvalido:
+                  summary: ID de modalidade inválido
+                  value:
+                    message: ID de modalidade inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            Modalidade inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Erro interno do servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                naoFoiPossivelObterOsDadosDoUsuarioAutenticado:
+                  summary: Não foi possível obter os dados do usuário autenticado
+                  value:
+                    message: Não foi possível obter os dados do usuário autenticado
+                erroInternoTipoDeDocumentoNaoExistenteNoBancoDeDados:
+                  summary: Erro interno, tipo de documento não existente no banco de dados
+                  value:
+                    message: Erro interno, tipo de documento não existente no banco de dados
   /requests/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
@@ -864,8 +1293,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RequestWithDocuments'
+        '400':
+          description: |-
+            ID de solicitação de crédito inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Cliente não possui permissão para acessar esta solicitação de crédito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: |-
+            ID de solicitação de crédito inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: |-
+            ID do usuário logado fornecido na requisição não existe na base de dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     patch:
       tags: [Solicitações]
       summary: Atualiza solicitação
@@ -883,6 +1357,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RequestWithDocuments'
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tipoDeArquivoInvalidoParaFieldname:
+                  summary: Tipo de arquivo inválido para {fieldname}
+                  value:
+                    message: Tipo de arquivo inválido para {fieldname}
+                idDeSolicitacaoDeCreditoInvalido:
+                  summary: ID de solicitação de crédito inválido
+                  value:
+                    message: ID de solicitação de crédito inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            ID de solicitação de crédito inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Erro interno do servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                naoFoiPossivelObterOsDadosDoUsuarioAutenticado:
+                  summary: Não foi possível obter os dados do usuário autenticado
+                  value:
+                    message: Não foi possível obter os dados do usuário autenticado
+                erroInternoTipoDeDocumentoNaoExistenteNoBancoDeDados:
+                  summary: Erro interno, tipo de documento não existente no banco de dados
+                  value:
+                    message: Erro interno, tipo de documento não existente no banco de dados
     delete:
       tags: [Solicitações]
       summary: Deleta solicitação
@@ -894,7 +1431,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
+        '400':
+          description: |-
+            ID de solicitação de crédito inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            ID de solicitação de crédito inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /requests/{id}/assignment:
     patch:
       tags: [Solicitações]
@@ -920,6 +1496,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/Request'
 
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeSolicitacaoDeCreditoInvalido:
+                  summary: ID de solicitação de crédito inválido
+                  value:
+                    message: ID de solicitação de crédito inválido
+                idDeUsuarioAnalistaDeCreditoInvalido:
+                  summary: ID de usuário analista de crédito inválido
+                  value:
+                    message: ID de usuário analista de crédito inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            A solicitação de crédito só pode ser atribuída a usuários analistas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeSolicitacaoDeCreditoInexistente:
+                  summary: ID de solicitação de crédito inexistente
+                  value:
+                    message: ID de solicitação de crédito inexistente
+                idDeUsuarioAnalistaDeCreditoInexistente:
+                  summary: ID de usuário analista de crédito inexistente
+                  value:
+                    message: ID de usuário analista de crédito inexistente
   /requests/{id}/status:
     patch:
       tags: [Solicitações]
@@ -951,6 +1583,73 @@ paths:
               schema:
                 $ref: '#/components/schemas/Request'
 
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeSolicitacaoDeCreditoInvalido:
+                  summary: ID de solicitação de crédito inválido
+                  value:
+                    message: ID de solicitação de crédito inválido
+                statusFornecidoEInvalido:
+                  summary: Status fornecido é inválido
+                  value:
+                    message: Status fornecido é inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: Usuário sem permissão para executar a operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                clientesPodemApenasAlterarOStatusDaSolicitacaoParaCancelled:
+                  summary: Clientes podem apenas alterar o status da solicitação para CANCELLED
+                  value:
+                    message: Clientes podem apenas alterar o status da solicitação para CANCELLED
+                naoEPossivelAlterarUmaSolicitacaoEmEstadoFinal:
+                  summary: Não é possível alterar uma solicitação em estado final
+                  value:
+                    message: Não é possível alterar uma solicitação em estado final
+                naoEPossivelMoverASolicitacaoDoStatusCurrentstatusParaOStatusNewstatus:
+                  summary: Não é possível mover a solicitação do status {currentStatus} para o status {newStatus}
+                  value:
+                    message: Não é possível mover a solicitação do status {currentStatus} para o status {newStatus}
+        '404':
+          description: |-
+            ID de solicitação de crédito inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: |-
+            Não foi possível obter o ID do usuário logado pela requisição
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /requests/{id}/comments:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
@@ -1079,6 +1778,39 @@ paths:
                     email: maria@email.com
                     role: ANALYST
 
+        '400':
+          description: |-
+            ID de solicitação de crédito inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '404':
+          description: |-
+            ID de solicitação de crédito inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /dashboard/analyst:
     get:
       tags: [Dashboard]
@@ -1111,6 +1843,25 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Modality'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
     post:
       tags: [Modalidades]
       summary: Cria modalidade de crédito
@@ -1143,6 +1894,58 @@ paths:
               schema:
                 $ref: '#/components/schemas/Modality'
 
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                nomeInvalido:
+                  summary: Nome inválido
+                  value:
+                    message: Nome inválido
+                taxaInvalida:
+                  summary: Taxa inválida
+                  value:
+                    message: Taxa inválida
+                numeroDeParcelasInvalido:
+                  summary: Número de parcelas inválido
+                  value:
+                    message: Número de parcelas inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            Um ou mais tipos de documentos não foram encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /modalities/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
@@ -1156,6 +1959,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Modality'
+        '400':
+          description: |-
+            ID de modalidade inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '404':
+          description: |-
+            ID de modalidade inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     patch:
       tags: [Modalidades]
       summary: Atualiza modalidade
@@ -1180,6 +2016,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Modality'
+        '400':
+          description: |-
+            ID de modalidade inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeModalidadeInexistente:
+                  summary: ID de modalidade inexistente
+                  value:
+                    message: ID de modalidade inexistente
+                umOuMaisTiposDeDocumentosNaoForamEncontrados:
+                  summary: Um ou mais tipos de documentos não foram encontrados
+                  value:
+                    message: Um ou mais tipos de documentos não foram encontrados
     delete:
       tags: [Modalidades]
       summary: Deleta modalidade
@@ -1192,6 +2076,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+        '400':
+          description: |-
+            ID de modalidade inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            ID de modalidade inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /document/types:
     get:
       tags: [Document Types]
@@ -1206,6 +2130,25 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DocumentType'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
     post:
       tags: [Document Types]
       summary: Cria tipo de documento
@@ -1228,6 +2171,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/DocumentType'
 
+        '400':
+          description: |-
+            Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /document/types/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
@@ -1241,6 +2217,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentType'
+        '400':
+          description: |-
+            ID de tipo de documento inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '404':
+          description: |-
+            ID de tipo de documento inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     put:
       tags: [Document Types]
       summary: Atualiza nome do tipo de documento
@@ -1262,6 +2271,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentType'
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeTipoDeDocumentoInvalido:
+                  summary: ID de tipo de documento inválido
+                  value:
+                    message: ID de tipo de documento inválido
+                dadosInvalidos:
+                  summary: Dados inválidos
+                  value:
+                    message: Dados inválidos
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            ID de tipo de documento inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     delete:
       tags: [Document Types]
       summary: Deleta tipo de documento
@@ -1274,6 +2331,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+        '400':
+          description: |-
+            ID de tipo de documento inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            ID de tipo de documento inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /documents:
     get:
       tags: [Documentos]
@@ -1289,6 +2386,32 @@ paths:
                 items:
                   $ref: '#/components/schemas/Document'
 
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Acesso não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /documents/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
@@ -1302,6 +2425,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Document'
+        '400':
+          description: |-
+            ID de documento inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Cliente não pode acessar documentos que não são seus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            ID de documento inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: |-
+            ID do usuário logado não existe no banco de dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     put:
       tags: [Documentos]
       summary: Atualiza documento pelo ID
@@ -1327,6 +2497,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Document'
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tipoDeArquivoInvalidoParaFieldname:
+                  summary: Tipo de arquivo inválido para {fieldname}
+                  value:
+                    message: Tipo de arquivo inválido para {fieldname}
+                idDeTipoDeDocumentoInvalido:
+                  summary: ID de tipo de documento inválido
+                  value:
+                    message: ID de tipo de documento inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Apenas o cliente possuidor do documento pode alterá-lo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                arquivoNaoEncontrado:
+                  summary: Arquivo não encontrado
+                  value:
+                    message: Arquivo não encontrado
+                idDeDocumentoInexistente:
+                  summary: ID de documento inexistente
+                  value:
+                    message: ID de documento inexistente
+                idDeTipoDeDocumentoInexistente:
+                  summary: ID de tipo de documento inexistente
+                  value:
+                    message: ID de tipo de documento inexistente
+        '500':
+          description: |-
+            ID de usuário logado não existe na base de dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     delete:
       tags: [Documentos]
       summary: Deleta documento
@@ -1339,6 +2576,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+        '400':
+          description: |-
+            ID de documento inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Apenas o cliente possuidor do documento pode removê-lo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: |-
+            ID de de documento inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /documents/file/{id}:
     get:
       tags: [Documentos]
@@ -1352,5 +2629,43 @@ paths:
             application/pdf: { schema: { type: string, format: binary } }
             image/jpeg: { schema: { type: string, format: binary } }
             image/png: { schema: { type: string, format: binary } }
+        '400':
+          description: |-
+            ID de documento inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: |-
+            Arquivo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: |-
+            Formato de arquivo não suportado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
