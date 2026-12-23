@@ -12,6 +12,7 @@ import { documentTypeRouter } from './routes/documentType.routes';
 import { requestRouter } from './routes/request.routes';
 import { modalityRouter } from './routes/modality.routes';
 import { documentRouter } from './routes/document.routes';
+import { commentRouter } from './routes/comment.routes';
 
 export const app = express();
 
@@ -44,6 +45,7 @@ app.use('/api/requests', requestRouter) // Solicitações de crédito
 app.use('/api/document/types', documentTypeRouter)
 app.use('/api/modalities', modalityRouter)
 app.use('/api/documents', documentRouter)
+app.use('/api/comments', commentRouter)
 
 // Middleware de erros
 app.use(errorHandler);

@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { createCommentService } from '../services/comments/CreateCommentService';
 
 export class CommentController {
   // async getById(request: Request, response: Response, next: NextFunction) {
@@ -12,25 +13,26 @@ export class CommentController {
   //   }
   // }
 
-  // async list(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const docTypeList = await listDocumentTypesService.execute();
+  async list(request: Request, response: Response, next: NextFunction) {
+    try {
+      const commentsList = await listCommentsService.execute();
 
-  //     return response.status(200).json(docTypeList);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      return response.status(200).json(commentsList);
+    } catch (error) {
+      return next(error);
+    }
+  }
 
-  // async create(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const comment = await createCommentService.execute(request.body);
+  async create(request: Request, response: Response, next: NextFunction) {
+    try {
+      const requestId = String(request.params.id);
+      const comment = await createCommentService.execute(requestId, request.user.id, request.body);
 
-  //     response.status(201).json(comment);
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // }
+      response.status(201).json(comment);
+    } catch (error) {
+      next(error);
+    }
+  }
 
   // async update(request: Request, response: Response, next: NextFunction) {
   //   try {

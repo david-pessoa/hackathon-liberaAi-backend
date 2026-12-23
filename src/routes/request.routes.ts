@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authMiddleware, authorizeRoles } from '../middlewares/authMiddleware';
 import { requestController } from '../controllers/RequestController';
 import { upload } from '../middlewares/uploadMiddleware';
+import { commentController } from '../controllers/CommentController';
 
 export const requestRouter = Router();
 
@@ -67,3 +68,6 @@ requestRouter.get(
   '/:id/status-history',
   requestController.getRequestStatusHistoryById.bind(requestController)
 );
+
+requestRouter.post('/:id/comments', commentController.create.bind(commentController));
+requestRouter.post('/:id/comments', commentController.list.bind(commentController));
