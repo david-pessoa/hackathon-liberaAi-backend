@@ -11,6 +11,9 @@ export class Modality {
   @Column()
   name!: string;
 
+  @Column({default: 'modalityName'})
+  fieldname!: string;
+
   @Column({ type: 'decimal', precision: 4, scale: 2, nullable: true, transformer: new ColumnNumericTransformer(), })
   rate!: number | null;
 

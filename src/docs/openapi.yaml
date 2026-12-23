@@ -2261,23 +2261,128 @@ paths:
                   summary: ID de solicitação de crédito inexistente
                   value:
                     message: ID de solicitação de crédito inexistente
-  /dashboard/analyst:
+  /dashboard:
     get:
       tags: [Dashboard]
-      summary: '[⚠️ Em Revisão] Dashboard do analista'
-      description: Endpoint ainda em revisão.
+      summary: Obtém os indicadores do dashboard
+      description: Retorna os indicadores agregados das solicitações de crédito.
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
       responses:
         '200':
-          description: Endpoint ainda em revisão.
+          description: Indicadores do dashboard retornados com sucesso.
           content:
             application/json:
               schema:
                 type: object
+                required:
+                  - totalRequests
+                  - meanTimeToResolution
+                  - status
+                  - modalities
+                  - risk
                 properties:
-                  message:
-                    type: string
-                    example: Endpoint ainda em revisão
+                  totalRequests:
+                    type: integer
+                    example: 184
+                  meanTimeToResolution:
+                    type: number
+                    format: double
+                    example: 3.8
+                  status:
+                    type: object
+                    properties:
+                      requested:
+                        type: integer
+                        example: 32
+                      underAnalysis:
+                        type: integer
+                        example: 41
+                      pendingDocumentation:
+                        type: integer
+                        example: 26
+                      approved:
+                        type: integer
+                        example: 54
+                      contracted:
+                        type: integer
+                        example: 31
+                      rejected:
+                        type: integer
+                        example: 23
+                      cancelled:
+                        type: integer
+                        example: 29
+                  modalities:
+                    type: array
+                    items:
+                      oneOf:
+                        - type: object
+                          required: [vehicleLoan]
+                          properties:
+                            vehicleLoan:
+                              type: integer
+                              example: 52
+                        - type: object
+                          required: [payrollLoan]
+                          properties:
+                            payrollLoan:
+                              type: integer
+                              example: 44
+                        - type: object
+                          required: [personalLoan]
+                          properties:
+                            personalLoan:
+                              type: integer
+                              example: 38
+                        - type: object
+                          required: [homeLoan]
+                          properties:
+                            homeLoan:
+                              type: integer
+                              example: 29
+                        - type: object
+                          required: [raiseCardLimit]
+                          properties:
+                            raiseCardLimit:
+                              type: integer
+                              example: 21
+                  risk:
+                    type: object
+                    properties:
+                      low:
+                        type: integer
+                        example: 98
+                      medium:
+                        type: integer
+                        example: 62
+                      high:
+                        type: integer
+                        example: 24
+                      requestsAbove30perCent:
+                        type: integer
+                        example: 7
+              example:
+                totalRequests: 184
+                meanTimeToResolution: 3.8
+                status:
+                  requested: 32
+                  underAnalysis: 41
+                  pendingDocumentation: 26
+                  approved: 54
+                  contracted: 31
+                  rejected: 23
+                  cancelled: 29
+                modalities:
+                  - vehicleLoan: 52
+                  - payrollLoan: 44
+                  - personalLoan: 38
+                  - homeLoan: 29
+                  - raiseCardLimit: 21
+                risk:
+                  low: 98
+                  medium: 62
+                  high: 24
+                  requestsAbove30perCent: 7
 
   /modalities:
     get:

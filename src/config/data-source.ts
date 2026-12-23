@@ -24,6 +24,7 @@ import { AddCascades1797460947284 } from '../migrations/1797460947284-AddCascade
 import { AddFieldNameToDocTypeTable1797690288152 } from '../migrations/1797690288152-AddFieldNameToDocTypeTable';
 import { AddRejectedStatus1797901521266 } from '../migrations/1797901521266-AddRejectedStatus';
 import { FixStatusHistoryTable1797904955722 } from '../migrations/1797904955722-fixStatusHistoryTable';
+import { CreateFieldName1798054086771 } from '../migrations/1798054086771-CreateFieldName';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -59,6 +60,7 @@ export const AppDataSource = new DataSource({
     AddCascades1797460947284,
     AddFieldNameToDocTypeTable1797690288152,
     AddRejectedStatus1797901521266,
-    FixStatusHistoryTable1797904955722
+    FixStatusHistoryTable1797904955722,
+    CreateFieldName1798054086771
   ],
 });
