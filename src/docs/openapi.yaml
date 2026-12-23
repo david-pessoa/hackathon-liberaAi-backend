@@ -1824,6 +1824,37 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Comment'
+        '400':
+          description: |-
+            ID de solicitação de crédito inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeSolicitacaoDeCreditoInvalido:
+                  summary: ID de solicitação de crédito inválido
+                  value:
+                    message: ID de solicitação de crédito inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
     post:
       tags: [Comentários]
       summary: Cria comentário na solicitação
@@ -1845,6 +1876,79 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDaSolicitacaoInvalido:
+                  summary: ID da solicitação inválido
+                  value:
+                    message: ID da solicitação inválido
+                conteudoDoComentarioInvalido:
+                  summary: Conteúdo do comentário inválido
+                  value:
+                    message: Conteúdo do comentário inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: Usuário sem permissão para executar a operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                solicitacaoFinalizada:
+                  summary: Não é possível adicionar comentários a uma solicitação finalizada
+                  value:
+                    message: Não é possível adicionar comentários a uma solicitação finalizada
+                comentarioPropriaSolicitacao:
+                  summary: Cliente pode apenas comentar em suas próprias solicitações
+                  value:
+                    message: Cliente pode apenas comentar em suas próprias solicitações
+        '404':
+          description: |-
+            ID de solicitação inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeSolicitacaoInexistente:
+                  summary: ID de solicitação inexistente
+                  value:
+                    message: ID de solicitação inexistente
+        '500':
+          description: |-
+            ID de usuário autenticado não foi encontrado na base de dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                usuarioAutenticadoNaoEncontrado:
+                  summary: ID de usuário autenticado não foi encontrado na base de dados
+                  value:
+                    message: ID de usuário autenticado não foi encontrado na base de dados
 
   /comments/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
@@ -1860,7 +1964,60 @@ paths:
               schema:
                 $ref: '#/components/schemas/Comment'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: |-
+            ID de tipo de documento inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeTipoDeDocumentoInexistente:
+                  summary: ID de tipo de documento inexistente
+                  value:
+                    message: ID de tipo de documento inexistente
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Usuário cliente pode visualizar apenas comentários de suas próprias solicitações
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                clienteApenasPropriasSolicitacoes:
+                  summary: Usuário cliente pode visualizar apenas comentários de suas próprias solicitações
+                  value:
+                    message: Usuário cliente pode visualizar apenas comentários de suas próprias solicitações
+        '500':
+          description: |-
+            ID de usuário logado não existe na base de dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                usuarioLogadoNaoExiste:
+                  summary: ID de usuário logado não existe na base de dados
+                  value:
+                    message: ID de usuário logado não existe na base de dados
 
     put:
       tags: [Comentários]
@@ -1883,6 +2040,65 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
+        '400':
+          description: Requisição inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeTipoDeDocumentoInvalido:
+                  summary: ID de tipo de documento inválido
+                  value:
+                    message: ID de tipo de documento inválido
+                conteudoDoComentarioInvalido:
+                  summary: Conteúdo do comentário inválido
+                  value:
+                    message: Conteúdo do comentário inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            Não é possível editar o comentário de outros usuários
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                comentarioDeOutroUsuario:
+                  summary: Não é possível editar o comentário de outros usuários
+                  value:
+                    message: Não é possível editar o comentário de outros usuários
+        '404':
+          description: |-
+            ID de tipo de documento inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeTipoDeDocumentoInexistente:
+                  summary: ID de tipo de documento inexistente
+                  value:
+                    message: ID de tipo de documento inexistente
+
     delete:
       tags: [Comentários]
       summary: Exclui comentário
@@ -1894,6 +2110,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '400':
+          description: |-
+            ID de tipo de documento inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeTipoDeDocumentoInvalido:
+                  summary: ID de tipo de documento inválido
+                  value:
+                    message: ID de tipo de documento inválido
+        '401':
+          description: Erro de autenticação do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenNaoInformado:
+                  summary: Token não informado
+                  value:
+                    message: Token não informado
+                usuarioNaoEncontrado:
+                  summary: Usuário não encontrado
+                  value:
+                    message: Usuário não encontrado
+                tokenInvalidoOuExpirado:
+                  summary: Token inválido ou expirado
+                  value:
+                    message: Token inválido ou expirado
+        '403':
+          description: |-
+            O usuário pode apenas deletar seus próprios comentários
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                apenasPropriosComentarios:
+                  summary: O usuário pode apenas deletar seus próprios comentários
+                  value:
+                    message: O usuário pode apenas deletar seus próprios comentários
+        '404':
+          description: |-
+            ID de tipo de documento inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                idDeTipoDeDocumentoInexistente:
+                  summary: ID de tipo de documento inexistente
+                  value:
+                    message: ID de tipo de documento inexistente
+        '500':
+          description: |-
+            ID de usuário logado não encontrado na base de dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                usuarioLogadoNaoEncontrado:
+                  summary: ID de usuário logado não encontrado na base de dados
+                  value:
+                    message: ID de usuário logado não encontrado na base de dados
 
   /requests/{id}/status-history:
     get:
