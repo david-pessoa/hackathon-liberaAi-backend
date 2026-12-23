@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { createCommentService } from '../services/comments/CreateCommentService';
+import { listCommentsService } from '../services/comments/ListCommentsService';
 
 export class CommentController {
   // async getById(request: Request, response: Response, next: NextFunction) {
@@ -15,7 +16,8 @@ export class CommentController {
 
   async list(request: Request, response: Response, next: NextFunction) {
     try {
-      const commentsList = await listCommentsService.execute();
+      const requestId = String(request.params.id);
+      const commentsList = await listCommentsService.execute(requestId);
 
       return response.status(200).json(commentsList);
     } catch (error) {

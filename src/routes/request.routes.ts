@@ -70,4 +70,4 @@ requestRouter.get(
 );
 
 requestRouter.post('/:id/comments', commentController.create.bind(commentController));
-requestRouter.post('/:id/comments', commentController.list.bind(commentController));
+requestRouter.get('/:id/comments', commentController.list.bind(commentController));
