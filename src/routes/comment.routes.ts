@@ -8,3 +8,4 @@ commentRouter.use(authMiddleware)
 
 commentRouter.get('/:id', commentController.getById.bind(commentController))
 commentRouter.put('/:id', commentController.update.bind(commentController))
+commentRouter.delete('/:id', commentController.delete.bind(commentController))

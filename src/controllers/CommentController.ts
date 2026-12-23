@@ -3,6 +3,7 @@ import { createCommentService } from '../services/comments/CreateCommentService'
 import { listCommentsService } from '../services/comments/ListCommentsService';
 import { getCommentService } from '../services/comments/GetCommentService';
 import { updateCommentService } from '../services/comments/UpdateCommentService';
+import { deleteCommentService } from '../services/comments/DeleteCommentService';
 
 export class CommentController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -49,16 +50,16 @@ export class CommentController {
     }
   }
 
-  // async delete(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const result = await deleteDocumentTypeService.execute(id);
+  async delete(request: Request, response: Response, next: NextFunction) {
+    try {
+      const commentId = String(request.params.id);
+      const result = await deleteCommentService.execute(commentId, request.user.id);
 
-  //     return response.status(200).json(result);
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // }
+      return response.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 export const commentController = new CommentController();
