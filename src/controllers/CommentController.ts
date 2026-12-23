@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { createCommentService } from '../services/comments/CreateCommentService';
 import { listCommentsService } from '../services/comments/ListCommentsService';
 import { getCommentService } from '../services/comments/GetCommentService';
+import { updateCommentService } from '../services/comments/UpdateCommentService';
 
 export class CommentController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -37,16 +38,16 @@ export class CommentController {
     }
   }
 
-  // async update(request: Request, response: Response, next: NextFunction) {
-  //   try {
-  //     const id = String(request.params.id);
-  //     const docType = await updateDocumentTypeService.execute(id, request.body);
+  async update(request: Request, response: Response, next: NextFunction) {
+    try {
+      const commentId = String(request.params.id);
+      const comment = await updateCommentService.execute(commentId, request.user.id, request.body);
 
-  //     response.status(200).json(docType);
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // }
+      response.status(200).json(comment);
+    } catch (error) {
+      next(error);
+    }
+  }
 
   // async delete(request: Request, response: Response, next: NextFunction) {
   //   try {

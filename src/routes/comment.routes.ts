@@ -7,3 +7,4 @@ export const commentRouter = Router()
 commentRouter.use(authMiddleware)
 
 commentRouter.get('/:id', commentController.getById.bind(commentController))
+commentRouter.put('/:id', commentController.update.bind(commentController))

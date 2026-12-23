@@ -1,4 +1,4 @@
-import { CreateCommentDTO } from '../../dto/CommentDTO';
+import { CommentDTO } from '../../dto/CommentDTO';
 import { AppError } from '../../middlewares/errorHandler';
 import { commentRepository } from '../../repositories/CommentRepository';
 import { requestRepository } from '../../repositories/RequestRepository';
@@ -7,7 +7,7 @@ import { RequestStatus } from '../../types/TablesEnums';
 import { isUUID } from '../../utils/functions';
 
 export class CreateCommentService {
-  async execute(requestId: string, loggedUserId: string, dados: CreateCommentDTO) {
+  async execute(requestId: string, loggedUserId: string, dados: CommentDTO) {
     if (!isUUID(requestId)) {
       throw new AppError(400, 'ID da solicitação inválido');
     }

@@ -5,9 +5,8 @@ import { isUUID } from '../../utils/functions';
 
 export class GetCommentService {
   async execute(commentId: string, loggedUserId: string) {
-
     if (!isUUID(commentId)) {
-      throw new AppError(400, 'ID de tipo de documento inválido')
+      throw new AppError(400, 'ID de tipo de documento inválido');
     }
 
     const comment = await commentRepository.findOne({
@@ -16,20 +15,23 @@ export class GetCommentService {
     });
 
     if (!comment) {
-      throw new AppError(404, 'ID de tipo de documento inexistente')
+      throw new AppError(404, 'ID de tipo de documento inexistente');
     }
 
     const loggedUser = await userRepository.findOne({
       relations: ['role'],
-      where: {id: loggedUserId}
-    })
+      where: { id: loggedUserId },
+    });
 
-    if(!loggedUser) {
-      throw new AppError(500, 'ID de usuário logado não existe na base de dados')
+    if (!loggedUser) {
+      throw new AppError(500, 'ID de usuário logado não existe na base de dados');
     }
 
-    if(loggedUser.role.name === 'CLIENT' && comment.request.client.id !== loggedUserId) {
-      throw new AppError(403, 'Usuário cliente pode visualizar apenas comentários de suas próprias solicitações')
+    if (loggedUser.role.name === 'CLIENT' && comment.request.client.id !== loggedUserId) {
+      throw new AppError(
+        403,
+        'Usuário cliente pode visualizar apenas comentários de suas próprias solicitações'
+      );
     }
 
     return {
@@ -48,7 +50,7 @@ export class GetCommentService {
         image: comment.user.image ? `/api/users/${comment.user.id}/image` : null,
         role: comment.user.role.name,
       },
-    };;
+    };
   }
 }
 export const getCommentService = new GetCommentService();

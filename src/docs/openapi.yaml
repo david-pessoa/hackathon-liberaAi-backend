@@ -1847,11 +1847,11 @@ paths:
                 $ref: '#/components/schemas/Comment'
 
   /comments/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
       tags: [Comentários]
       summary: Obtém comentário pelo ID
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/Id' }]
       responses:
         '200':
           description: Comentário encontrado.
@@ -1862,8 +1862,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /comment/{id}:
-    parameters: [{ $ref: '#/components/parameters/Id' }]
     put:
       tags: [Comentários]
       summary: Atualiza comentário
