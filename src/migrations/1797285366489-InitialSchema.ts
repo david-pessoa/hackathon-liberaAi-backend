@@ -15,6 +15,7 @@ export class InitialSchema1797285366489 implements MigrationInterface {
         await queryRunner.query(`CREATE TYPE "public"."requests_risk_enum" AS ENUM('LOW', 'MEDIUM', 'HIGH')`);
         await queryRunner.query(`CREATE TABLE "requests" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "status" "public"."requests_status_enum" NOT NULL DEFAULT 'REQUESTED', "risk" "public"."requests_risk_enum" NOT NULL DEFAULT 'LOW', "value" numeric(10,2) NOT NULL, "image" bytea, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "client_id" uuid NOT NULL, "analyst_id" uuid, "modality_id" uuid NOT NULL, CONSTRAINT "PK_0428f484e96f9e6a55955f29b5f" PRIMARY KEY ("id"))`);
         await queryRunner.query(`CREATE TABLE "modalities" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "name" character varying NOT NULL, "rate" numeric(4,2), "number_of_installments" integer, CONSTRAINT "PK_4135bf3c2e5bb971c20b08bbef1" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`ALTER TABLE "modalities" ADD "fieldname" character varying NOT NULL DEFAULT 'modalityName'`);
         await queryRunner.query(`ALTER TABLE "status_history" ADD CONSTRAINT "FK_d292e4dc2402d0102711e12b6ae" FOREIGN KEY ("request_id") REFERENCES "requests"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "status_history" ADD CONSTRAINT "FK_bccfc94f4001464ad5f12daf9eb" FOREIGN KEY ("analyst_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "comments" ADD CONSTRAINT "FK_1de549e1e015a53856120e1398f" FOREIGN KEY ("request_id") REFERENCES "requests"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
@@ -42,11 +43,11 @@ export class InitialSchema1797285366489 implements MigrationInterface {
             .insert()
             .into("modalities")
             .values([
-                { name: "Empréstimo pessoal", rate: 4.50, numberOfInstallments: 14 },
-                { name: "Crédito consignado", rate: 2.00, numberOfInstallments: 14 },
-                { name: "Financiamento de veículo", rate: 1.90, numberOfInstallments: 14 },
-                { name: "Aumento de limite do cartão de crédito", rate: null, numberOfInstallments: null },
-                { name: "Crédito com garantia de imóvel", rate: 1.50, numberOfInstallments: 14 },
+                { name: "Empréstimo pessoal", rate: 4.50, numberOfInstallments: 14, fieldname: 'personalLoan' },
+                { name: "Crédito consignado", rate: 2.00, numberOfInstallments: 14, fieldname: 'payrollLoan' },
+                { name: "Financiamento de veículo", rate: 1.90, numberOfInstallments: 14, fieldname: 'vehicleLoan' },
+                { name: "Aumento de limite do cartão de crédito", rate: null, numberOfInstallments: null, fieldname: 'raiseCardLimit' },
+                { name: "Crédito com garantia de imóvel", rate: 1.50, numberOfInstallments: 14, fieldname: 'homeLoan' },
             ])
             .execute();
     }

@@ -143,6 +143,17 @@ Documentação interativa:
 http://localhost:4321/docs
 ```
 
+### Como rodar com Docker
+```bash
+docker compose up -d --build
+```
+
+
+Para encerrar os containers:
+```bash
+docker compose down
+```
+
 ### Build e execução de produção
 
 ```bash
