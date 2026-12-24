@@ -81,6 +81,10 @@ export class ChangeRequestStatusService {
       throw new AppError(403, `Não é possível mover a solicitação do status ${request.status} para o status ${dados.status}`);
     }
 
+    if (!dados.observation && (dados.status === RequestStatus.REJECTED || dados.status === RequestStatus.CANCELLED)) {
+      throw new AppError(403, 'A observação é obrigatória em reprovações ou cancelamentos da solicitação')
+    }
+
     
     const changeRequestStatusRecord = statusHistoryRepository.create({
       newStatus: dados.status,
