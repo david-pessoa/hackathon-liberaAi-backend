@@ -13,6 +13,8 @@ import { requestRouter } from './routes/request.routes';
 import { modalityRouter } from './routes/modality.routes';
 import { documentRouter } from './routes/document.routes';
 import { commentRouter } from './routes/comment.routes';
+import { authorizeRoles } from './middlewares/authMiddleware';
+import { otherRouter } from './routes/other.routes';
 
 export const app = express();
 
@@ -46,6 +48,8 @@ app.use('/api/document/types', documentTypeRouter)
 app.use('/api/modalities', modalityRouter)
 app.use('/api/documents', documentRouter)
 app.use('/api/comments', commentRouter)
+
+app.use('/api', otherRouter)
 
 // Middleware de erros
 app.use(errorHandler);

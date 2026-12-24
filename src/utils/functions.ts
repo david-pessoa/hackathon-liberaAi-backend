@@ -23,3 +23,8 @@ export function hasItems(list: any[]) {
 export function getFileHash(buffer: Buffer) {
   return createHash('sha256').update(buffer).digest('hex');
 }
+
+export function priceTable(pv: number, i: number, n: number) {
+  const result =  pv * i / (1 - Math.pow(1 + i, -n))
+  return Number(result.toFixed(2))
+}

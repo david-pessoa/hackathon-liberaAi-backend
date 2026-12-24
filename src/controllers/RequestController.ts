@@ -8,6 +8,7 @@ import { deleteRequestService } from '../services/request/DeleteRequestService';
 import { assignAnalystToRequestService } from '../services/request/AssignAnalystToRequestService';
 import { changeRequestStatusService } from '../services/request/ChangeRequestStatusService';
 import { getStatusHistoryService } from '../services/request/GetStatusHistoryService';
+import { getDashboardService } from '../services/request/GetDashboardService';
 
 export class RequestController {
   async getById(request: Request, response: Response, next: NextFunction) {
@@ -158,6 +159,16 @@ export class RequestController {
       const statusHistory = await getStatusHistoryService.execute(requestId);
 
       return response.status(200).json(statusHistory);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async getDashboard(request: Request, response: Response, next: NextFunction) {
+    try {
+      const dashboardData = await getDashboardService.execute();
+
+      return response.status(200).json(dashboardData);
     } catch (error) {
       return next(error);
     }
