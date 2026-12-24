@@ -135,12 +135,12 @@ npm run dev
 ```
 
 Ao iniciar, o servidor conecta ao PostgreSQL, executa as migrations pendentes e escuta na porta definida em `PORT`.
-O valor padrão é `4321`.
+O valor padrão é `3000`.
 
 Documentação interativa:
 
 ```text
-http://localhost:4321/docs
+http://localhost:3000/docs
 ```
 
 ### Como rodar com Docker
@@ -207,7 +207,7 @@ Copie `.env.example` para `.env` e substitua os valores de exemplo:
 
 | Variável | Descrição | Padrão no código |
 | --- | --- | --- |
-| `PORT` | Porta HTTP da aplicação | `4321` |
+| `PORT` | Porta HTTP da aplicação | `3000` |
 | `DB_HOST` | Host do PostgreSQL | `postgres` |
 | `DB_PORT` | Porta do PostgreSQL | `5432` |
 | `DB_USERNAME` | Usuário do banco | `postgres` |
@@ -218,7 +218,7 @@ Copie `.env.example` para `.env` e substitua os valores de exemplo:
 | `IS_PRODUCTION` | Indica execução em produção | — |
 | `AUTH_COOKIE_NAME` | Nome do cookie de sessão | `session` |
 | `AUTH_COOKIE_MAX_AGE_MS` | Duração máxima do cookie em milissegundos | `3600000` |
-| `FRONTEND_URL` | Origem permitida pelo CORS | `http://localhost:3000` |
+| `FRONTEND_URL` | Origem permitida pelo CORS | `http://localhost:2170` |
 
 ## Decisões técnicas
 

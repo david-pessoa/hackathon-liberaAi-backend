@@ -1,4 +1,4 @@
-import { isUUID } from '../../utils/functions';
+import { isUUID, priceTable } from '../../utils/functions';
 import { userRepository } from '../../repositories/UserRepository';
 import { AppError } from '../../middlewares/errorHandler';
 import { modalityRepository } from '../../repositories/ModalityRepository';
@@ -123,6 +123,15 @@ export class ListRequestsService {
               }
             : null,
           modality: request.modality,
+          isAbove30perCent:
+            request.modality.rate && request.modality.numberOfInstallments && request.client.income
+              ? priceTable(
+                  request.value,
+                  request.modality.rate,
+                  request.modality.numberOfInstallments
+                ) >
+                request.client.income * 0.3
+              : false,
         }))
       ),
       pagination: {

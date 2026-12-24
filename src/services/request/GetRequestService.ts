@@ -3,7 +3,7 @@ import { documentTypeRepository } from '../../repositories/DocumentTypeRepositor
 import { requestRepository } from '../../repositories/RequestRepository';
 import { requestViewRepository } from '../../repositories/RequestViewRepository';
 import { userRepository } from '../../repositories/UserRepository';
-import { isUUID } from '../../utils/functions';
+import { isUUID, priceTable } from '../../utils/functions';
 
 export class GetRequestService {
   async execute(requestId: string, loggedUserId: string) {
@@ -12,7 +12,15 @@ export class GetRequestService {
     }
 
     const request = await requestRepository.findOne({
-      relations: ['client', 'analyst', 'modality', 'documents', 'documents.documentType'],
+      relations: [
+        'client',
+        'client.role',
+        'analyst',
+        'analyst.role',
+        'modality',
+        'documents',
+        'documents.documentType',
+      ],
       where: { id: requestId },
     });
 
@@ -41,7 +49,7 @@ export class GetRequestService {
 
     const hasAlreadySeen = await requestViewRepository.findOne({
       where: {
-        request: {id: request.id },
+        request: { id: request.id },
         user: { id: loggedUserId },
       },
     });
@@ -55,15 +63,18 @@ export class GetRequestService {
       await requestViewRepository.save(firstView);
     }
 
-    const client = await userRepository.findOne({
-      relations: ['role'],
-      where: { id: request.client.id },
-    });
+    let isAbove30perCent = false;
 
-    const analyst = await userRepository.findOne({
-      relations: ['role'],
-      where: { id: request.analyst?.id },
-    });
+    if (request.modality.rate && request.modality.numberOfInstallments && request.client.income) {
+      const pmt = priceTable(
+        request.value,
+        request.modality.rate,
+        request.modality.numberOfInstallments
+      );
+      if (pmt > request.client.income * 0.3) {
+        isAbove30perCent = true;
+      }
+    }
 
     return {
       request: {
@@ -82,7 +93,7 @@ export class GetRequestService {
           income: request.client.income,
           lastAccess: request.client.lastAccess,
           image: request.client.image ? `/api/users/${request.client.id}/image` : null,
-          role: client?.role.name,
+          role: request.client.role.name,
         },
         analyst: request.analyst
           ? {
@@ -92,10 +103,11 @@ export class GetRequestService {
               email: request.analyst.email,
               phone: request.analyst.phone,
               image: request.analyst.image ? `/api/users/${request.analyst.id}/image` : null,
-              role: analyst?.role.name,
+              role: request.analyst.role.name,
             }
           : null,
         modality: request.modality,
+        isAbove30perCent,
         documents: await Promise.all(
           request.documents.map(async document => {
             const documentType = await documentTypeRepository.findOne({

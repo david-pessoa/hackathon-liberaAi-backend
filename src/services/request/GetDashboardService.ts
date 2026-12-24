@@ -130,7 +130,7 @@ export class GetDashboardService {
         low: lowRequests,
         medium: mediumRequests,
         high: highRequests,
-        requestsAbove30perCent: 7,
+        requestsAbove30perCent,
       },
     };
   }
