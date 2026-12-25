@@ -25,6 +25,7 @@ import { AddFieldNameToDocTypeTable1797690288152 } from '../migrations/179769028
 import { AddRejectedStatus1797901521266 } from '../migrations/1797901521266-AddRejectedStatus';
 import { FixStatusHistoryTable1797904955722 } from '../migrations/1797904955722-fixStatusHistoryTable';
 import { CreateFieldName1798054086771 } from '../migrations/1798054086771-CreateFieldName';
+import { AddJSONColumn1798167111403 } from '../migrations/1798167111403-AddJSONColumn';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -61,6 +62,7 @@ export const AppDataSource = new DataSource({
     AddFieldNameToDocTypeTable1797690288152,
     AddRejectedStatus1797901521266,
     FixStatusHistoryTable1797904955722,
-    CreateFieldName1798054086771
+    CreateFieldName1798054086771,
+    AddJSONColumn1798167111403
   ],
 });

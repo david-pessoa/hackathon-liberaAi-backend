@@ -44,6 +44,9 @@ export class Request {
   @Column({ type: 'varchar', length: 300, nullable: true })
   purpose!: string | null;
 
+  @Column({ type: 'jsonb', default: {} })
+  questionnaireData!: Record<string, any>;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
