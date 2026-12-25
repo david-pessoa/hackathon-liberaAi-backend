@@ -316,6 +316,9 @@ components:
           nullable: true
         modality:
           $ref: '#/components/schemas/Modality'
+        isAbove30perCent:
+          type: boolean
+          example: false
 
     RequestWithDocuments:
       type: object
@@ -604,6 +607,7 @@ paths:
                   name: Maria Silva
                   role: CLIENT
                   cpf: '12345678901'
+                  income: 17000.00
                   email: maria@email.com
                   image: /api/users/2a8c2b4e-61f7-4f8b-9c1a-6f0b8c5a1201/image
         '401':

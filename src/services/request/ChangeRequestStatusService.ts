@@ -42,11 +42,26 @@ export class ChangeRequestStatusService {
       throw new AppError(400, 'Status fornecido é inválido');
     }
 
-    if (loggedUser.role.name === 'CLIENT' && dados.status !== RequestStatus.CANCELLED) {
+    if (
+      loggedUser.role.name === 'CLIENT' &&
+      dados.status !== RequestStatus.CANCELLED &&
+      dados.status !== RequestStatus.CONTRACTED
+    ) {
       throw new AppError(
         403,
-        'Clientes podem apenas alterar o status da solicitação para CANCELLED'
+        'Clientes podem apenas alterar o status da solicitação para CANCELLED ou CONTRACTED'
       );
+    }
+
+    if (loggedUser.role.name !== 'CLIENT' && dados.status === RequestStatus.CONTRACTED) {
+      throw new AppError(
+        403,
+        'Apenas o Cliente pode alterar o status da solicitação para CONTRACTED'
+      );
+    }
+
+    if(request.client.id !== loggedUserId && loggedUser.role.name === 'CLIENT') {
+      throw new AppError(403, 'Apenas o cliente que realizou a solicitação pode alterá-la')
     }
 
     if (
@@ -58,43 +73,46 @@ export class ChangeRequestStatusService {
     }
 
     if (
-      (
-        request.status === RequestStatus.REQUESTED &&
+      (request.status === RequestStatus.REQUESTED &&
         dados.status !== RequestStatus.UNDER_ANALYSIS &&
-        dados.status !== RequestStatus.CANCELLED
-      ) || (
-        request.status === RequestStatus.UNDER_ANALYSIS &&
+        dados.status !== RequestStatus.CANCELLED) ||
+      (request.status === RequestStatus.UNDER_ANALYSIS &&
         dados.status !== RequestStatus.PENDING_DOCUMENTATION &&
         dados.status !== RequestStatus.REJECTED &&
         dados.status !== RequestStatus.CANCELLED &&
-        dados.status !== RequestStatus.APPROVED
-      ) || (
-        request.status === RequestStatus.PENDING_DOCUMENTATION &&
+        dados.status !== RequestStatus.APPROVED) ||
+      (request.status === RequestStatus.PENDING_DOCUMENTATION &&
         dados.status !== RequestStatus.UNDER_ANALYSIS &&
-        dados.status !== RequestStatus.CANCELLED
-      ) || (
-        request.status === RequestStatus.APPROVED &&
+        dados.status !== RequestStatus.CANCELLED) ||
+      (request.status === RequestStatus.APPROVED &&
         dados.status !== RequestStatus.CANCELLED &&
-        dados.status !== RequestStatus.CONTRACTED
-      )
+        dados.status !== RequestStatus.CONTRACTED)
     ) {
-      throw new AppError(403, `Não é possível mover a solicitação do status ${request.status} para o status ${dados.status}`);
+      throw new AppError(
+        403,
+        `Não é possível mover a solicitação do status ${request.status} para o status ${dados.status}`
+      );
     }
 
-    if (!dados.observation && (dados.status === RequestStatus.REJECTED || dados.status === RequestStatus.CANCELLED)) {
-      throw new AppError(403, 'A observação é obrigatória em reprovações ou cancelamentos da solicitação')
+    if (
+      !dados.observation &&
+      (dados.status === RequestStatus.REJECTED || dados.status === RequestStatus.CANCELLED)
+    ) {
+      throw new AppError(
+        403,
+        'A observação é obrigatória em reprovações ou cancelamentos da solicitação'
+      );
     }
 
-    
     const changeRequestStatusRecord = statusHistoryRepository.create({
       newStatus: dados.status,
       previousStatus: request.status,
       observation: dados.observation ?? null,
       request,
-      changedBy: loggedUser
-    })
+      changedBy: loggedUser,
+    });
 
-    request.status = dados.status
+    request.status = dados.status;
 
     await requestRepository.save(request);
     await statusHistoryRepository.save(changeRequestStatusRecord);

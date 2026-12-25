@@ -51,6 +51,7 @@ export class AuthService {
         id: usuario.id,
         name: usuario.name,
         email: usuario.email,
+        income: usuario.income,
         cpf: usuario.cpf,
         role: usuario.role.name,
         image: usuario.image ? `/api/user/${usuario.id}/image` : null
