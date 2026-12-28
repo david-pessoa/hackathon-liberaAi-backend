@@ -1284,7 +1284,10 @@ paths:
     post:
       tags: [Solicitações]
       summary: Cria solicitação
-      description: Cria uma solicitação e envia arquivos/documentos usando multipart/form-data.
+      description: >-
+        Cria uma solicitação e envia arquivos/documentos usando multipart/form-data.
+        Permite até 5 arquivos por requisição, com limite de 5 MB por arquivo e um arquivo por campo.
+        Excesso de arquivos, tamanho excedido, formato inválido ou campo de arquivo inválido/repetido retornam erro 400.
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
       requestBody:
         required: true
@@ -1317,6 +1320,15 @@ paths:
                   summary: Tipo de arquivo inválido para {fieldname}
                   value:
                     message: Tipo de arquivo inválido para {fieldname}
+                limiteDeArquivosExcedido:
+                  value:
+                    message: Quantidade máxima de arquivos excedida. Envie no máximo 5 arquivos por requisição.
+                arquivoMuitoGrande:
+                  value:
+                    message: Arquivo muito grande. O tamanho máximo permitido é de 5 MB por arquivo.
+                campoDeArquivoInvalidoOuRepetido:
+                  value:
+                    message: 'Campo de arquivo inválido ou repetido: identityDocument. Envie apenas um arquivo por campo permitido.'
                 valorSolicitadoInvalido:
                   summary: Valor solicitado inválido
                   value:
@@ -1466,6 +1478,9 @@ paths:
     patch:
       tags: [Solicitações]
       summary: Atualiza solicitação
+      description: >-
+        Permite até 5 arquivos por requisição, com limite de 5 MB por arquivo e um arquivo por campo.
+        Excesso de arquivos, tamanho excedido, formato inválido ou campo de arquivo inválido/repetido retornam erro 400.
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
       requestBody:
         required: true
