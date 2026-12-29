@@ -1,4 +1,7 @@
-const requestRepository = { findOne: jest.fn(), save: jest.fn() };
+const requestRepository = {
+  findOne: jest.fn(), findOneOrFail: jest.fn(), save: jest.fn(),
+  manager: { transaction: jest.fn() },
+};
 const userRepository = { findOne: jest.fn() };
 const statusHistoryRepository = { find: jest.fn(), create: jest.fn(), save: jest.fn() };
 jest.mock('../repositories/RequestRepository', () => ({ requestRepository }));
@@ -33,7 +36,14 @@ const request = {
   views: [],
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  requestRepository.findOneOrFail.mockImplementation(() => requestRepository.findOne());
+  requestRepository.manager.transaction.mockImplementation(callback => callback({
+    getRepository: (entity: { name: string }) => entity.name === 'Request'
+      ? requestRepository : statusHistoryRepository,
+  }));
+});
 
 describe('StatusHistory', () => {
   it('registra status anterior, novo status, autor e observação', async () => {
