@@ -82,8 +82,21 @@ Correspondências ambíguas interrompem a migration para revisão dos cadastros.
 Por preservar dados que podem já estar em uso, essa migration não possui reversão automática.
 
 Esta etapa configura quais documentos são exigidos. Não acrescenta bloqueio por documentação incompleta nem
-exige envio de todos os arquivos de uma vez. O fluxo de anexar aos poucos, preservar anexos anteriores e
-acompanhar pendências ainda precisa ser ajustado; a conferência do conteúdo continua sendo feita pelo analista.
+exige envio de todos os arquivos de uma vez.
+
+### Envio complementar de documentos
+
+O cliente pode usar `PATCH /api/requests/:id` para enviar apenas os documentos novos ou corrigidos.
+Os tipos não enviados mantêm seus anexos. Um arquivo diferente substitui somente o vínculo daquele tipo
+na solicitação; o arquivo anterior não é alterado nem excluído, pois pode estar em uso em outra solicitação.
+Reenviar o mesmo conteúdo para o mesmo tipo não cria outro arquivo.
+
+Essa rota permite alterar somente solicitações do próprio cliente nos estados `REQUESTED`, `UNDER_ANALYSIS`
+e `PENDING_DOCUMENTATION`. O envio não muda o status automaticamente. Arquivos e vínculos são salvos na mesma
+transação, com bloqueio da solicitação durante a atualização para evitar perda de anexos em envios simultâneos.
+
+A complementação pelo frontend, o registro da validação de cada documento pelo analista e o bloqueio da
+aprovação enquanto houver documentos faltantes ou não validados ainda serão implementados.
 
 ## Tecnologias
 

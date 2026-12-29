@@ -1488,6 +1488,11 @@ paths:
       summary: Atualiza solicitação
       description: >-
         Permite até 5 arquivos por requisição, com limite de 5 MB por arquivo e um arquivo por campo.
+        Aceita envio parcial: documentos não enviados são preservados e cada tipo reenviado substitui
+        apenas seu vínculo nesta solicitação, sem modificar o arquivo usado por outras solicitações.
+        Reenviar o mesmo conteúdo para o mesmo tipo não duplica o arquivo. O status não é alterado automaticamente.
+        Apenas o cliente proprietário pode atualizar solicitações em REQUESTED, UNDER_ANALYSIS ou PENDING_DOCUMENTATION.
+        Os arquivos e vínculos são salvos na mesma transação.
         Excesso de arquivos, tamanho excedido, formato inválido ou campo de arquivo inválido/repetido retornam erro 400.
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
       requestBody:
