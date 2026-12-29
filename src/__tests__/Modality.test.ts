@@ -1,4 +1,5 @@
 const modalityRepository = {
+  find: jest.fn(),
   findOne: jest.fn(),
   create: jest.fn(),
   save: jest.fn(),
@@ -10,6 +11,7 @@ jest.mock('../repositories/DocumentTypeRepository', () => ({ documentTypeReposit
 
 import { CreateModalityService } from '../services/modality/CreateModalityService';
 import { GetModalityService } from '../services/modality/GetModalityService';
+import { ListModalitiesService } from '../services/modality/ListModalitiesService';
 
 const id = '10743897-803e-496e-9b52-491d9dae8a6b';
 beforeEach(() => jest.clearAllMocks());
@@ -62,5 +64,39 @@ describe('Modality', () => {
   it('rejeita modalidade inexistente na consulta', async () => {
     modalityRepository.findOne.mockResolvedValue(null);
     await expect(new GetModalityService().execute(id)).rejects.toMatchObject({ statusCode: 404 });
+  });
+
+  it('retorna os documentos configurados na listagem de modalidades', async () => {
+    const modalities = [{
+      id,
+      fieldname: 'personalLoan',
+      documentTypes: [{ id, fieldName: 'identityDocument', name: 'Identidade' }],
+    }];
+    modalityRepository.find.mockResolvedValue(modalities);
+
+    const result = await new ListModalitiesService().execute();
+
+    expect(modalityRepository.find).toHaveBeenCalledWith({
+      relations: ['documentTypes'],
+      order: { name: 'ASC' },
+    });
+    expect(result).toEqual(modalities);
+  });
+
+  it('retorna os documentos configurados na consulta de uma modalidade', async () => {
+    const modality = {
+      id,
+      fieldname: 'homeLoan',
+      documentTypes: [{ id, fieldName: 'currentIPTUPayment', name: 'IPTU' }],
+    };
+    modalityRepository.findOne.mockResolvedValue(modality);
+
+    const result = await new GetModalityService().execute(id);
+
+    expect(modalityRepository.findOne).toHaveBeenCalledWith({
+      relations: ['documentTypes'],
+      where: { id },
+    });
+    expect(result).toEqual(modality);
   });
 });
