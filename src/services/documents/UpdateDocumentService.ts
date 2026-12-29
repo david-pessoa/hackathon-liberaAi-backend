@@ -13,7 +13,7 @@ export class UpdateDocumentService {
     }
 
     const document = await documentRepository.findOne({
-      relations: ['client', 'client.role'],
+      relations: ['client', 'client.role', 'requests'],
       where: { id: docId },
     });
 
@@ -34,6 +34,10 @@ export class UpdateDocumentService {
 
     if (document.client.id !== loggedUserId) {
       throw new AppError(403, 'Apenas o cliente possuidor do documento pode alterá-lo');
+    }
+
+    if (document.requests.length) {
+      throw new AppError(409, 'Documentos vinculados a solicitações não podem ser alterados diretamente. Envie a substituição pela solicitação');
     }
 
     document.file = dados.file.buffer

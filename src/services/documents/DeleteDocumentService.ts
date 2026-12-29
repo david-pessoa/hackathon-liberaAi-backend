@@ -9,7 +9,7 @@ export class DeleteDocumentService {
     }
 
     const document = await documentRepository.findOne({
-      relations: ['client'],
+      relations: ['client', 'requests'],
       where: { id: docId },
     });
 
@@ -21,7 +21,11 @@ export class DeleteDocumentService {
       throw new AppError(403, 'Apenas o cliente possuidor do documento pode removê-lo');
     }
 
-    documentRepository.remove(document);
+    if (document.requests.length) {
+      throw new AppError(409, 'Documentos vinculados a solicitações não podem ser removidos diretamente. Envie a substituição pela solicitação');
+    }
+
+    await documentRepository.remove(document);
 
     return {
       message: 'Documento deletado com sucesso',

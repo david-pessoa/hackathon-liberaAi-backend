@@ -18,8 +18,8 @@ export class StatusHistory {
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @Column({ nullable: true })
-  observation!: string;
+  @Column({ type: 'varchar', nullable: true })
+  observation!: string | null;
 
   @Column({
     type: 'enum',
