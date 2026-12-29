@@ -81,8 +81,8 @@ taxas e parcelas já cadastrados. Registros ausentes são criados e vínculos ex
 Correspondências ambíguas interrompem a migration para revisão dos cadastros.
 Por preservar dados que podem já estar em uso, essa migration não possui reversão automática.
 
-Esta etapa configura quais documentos são exigidos. Não acrescenta bloqueio por documentação incompleta nem
-exige envio de todos os arquivos de uma vez.
+O cadastro da solicitação permite documentos faltantes, sem exigir envio de todos os arquivos de uma vez.
+Os documentos obrigatórios precisam estar presentes e validados antes da aprovação.
 
 ### Envio complementar de documentos
 
@@ -95,8 +95,27 @@ Essa rota permite alterar somente solicitações do próprio cliente nos estados
 e `PENDING_DOCUMENTATION`. O envio não muda o status automaticamente. Arquivos e vínculos são salvos na mesma
 transação, com bloqueio da solicitação durante a atualização para evitar perda de anexos em envios simultâneos.
 
-A complementação pelo frontend, o registro da validação de cada documento pelo analista e o bloqueio da
-aprovação enquanto houver documentos faltantes ou não validados ainda serão implementados.
+Documentos vinculados a solicitações não podem ser editados ou excluídos pelas rotas genéricas de documentos.
+As correções devem ser enviadas pela solicitação, preservando os arquivos analisados anteriormente.
+
+### Validação pelo analista
+
+A migration `AddRequestDocumentReviews1798588800000` cria o registro de validação por solicitação e documento.
+Um mesmo arquivo usado em duas solicitações precisa ser analisado em cada uma delas.
+
+- `PATCH /api/requests/:id/documents/:documentId/review`: analistas e administradores informam `status`
+  (`APPROVED` ou `REJECTED`) e `observation`. O motivo é obrigatório ao reprovar o documento.
+- A validação é permitida em `UNDER_ANALYSIS` e `PENDING_DOCUMENTATION` e não altera o status da solicitação.
+- `PATCH /api/requests/:id/status` exige uma observação ao marcar `PENDING_DOCUMENTATION`, rejeitar ou cancelar.
+  Uma solicitação pendente também pode ser rejeitada. Para aprovar, deve retornar a `UNDER_ANALYSIS`.
+- A aprovação retorna `409` se faltar documento obrigatório, houver anexo reprovado ou sem validação,
+  ou a modalidade não tiver documentos configurados. Status e histórico são salvos na mesma transação.
+- `GET /api/requests/:id` retorna `request.documentation` com os documentos faltantes e IDs pendentes ou
+  reprovados. Cada item de `request.documents` inclui `review`, com decisão, motivo, responsável e data.
+  `review: null` indica que o arquivo atual ainda não foi validado.
+- A substituição de um anexo exige nova validação. O envio de documentos não aprova a solicitação automaticamente.
+
+As telas de complementação e validação desses documentos ainda precisam ser integradas no frontend.
 
 ## Tecnologias
 

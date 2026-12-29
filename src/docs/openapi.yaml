@@ -75,7 +75,7 @@ components:
 
     RequestStatus:
       type: string
-      enum: [REQUESTED, UNDER_ANALYSIS, PENDING_DOCUMENTATION, APPROVED, CONTRACTED, CANCELLED]
+      enum: [REQUESTED, UNDER_ANALYSIS, PENDING_DOCUMENTATION, APPROVED, CONTRACTED, CANCELLED, REJECTED]
 
     RequestRisk:
       type: string
@@ -253,6 +253,50 @@ components:
         documentType:
           $ref: '#/components/schemas/DocumentType'
 
+    DocumentReview:
+      type: object
+      nullable: true
+      description: Validação do arquivo atual nesta solicitação. Null indica documento ainda não validado.
+      properties:
+        status:
+          type: string
+          enum: [APPROVED, REJECTED]
+        observation:
+          type: string
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+        reviewedBy:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+
+    RequestDocumentation:
+      type: object
+      properties:
+        readyForApproval:
+          type: boolean
+          description: Considera somente a documentação, não substitui as regras de transição de status.
+        missingDocuments:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentType'
+        pendingDocumentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        rejectedDocumentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
     RequestDocument:
       type: object
       properties:
@@ -268,6 +312,16 @@ components:
           type: string
           example: PDF
       required: [id, documentType, fileName, fileExtension]
+
+    ReviewedRequestDocument:
+      allOf:
+        - $ref: '#/components/schemas/RequestDocument'
+        - type: object
+          properties:
+            filePath:
+              type: string
+            review:
+              $ref: '#/components/schemas/DocumentReview'
 
     Modality:
       type: object
@@ -327,6 +381,13 @@ components:
         isAbove30perCent:
           type: boolean
           example: false
+        documentation:
+          $ref: '#/components/schemas/RequestDocumentation'
+        documents:
+          type: array
+          description: Disponível na consulta individual da solicitação.
+          items:
+            $ref: '#/components/schemas/ReviewedRequestDocument'
 
     RequestWithDocuments:
       type: object
@@ -1737,8 +1798,11 @@ paths:
     patch:
       tags: [Solicitações]
       summary: Altera o status da solicitação
-      description: 'Altera o status e gera um novo registro em StatusHistory.
-        Observação: Não é possível alterar o estado de uma solicitação CANCELLED, REJECTED ou CONTRACTED'
+      description: >-
+        Altera status e histórico na mesma transação. CANCELLED, REJECTED e CONTRACTED são estados finais.
+        Observação é obrigatória para PENDING_DOCUMENTATION, REJECTED e CANCELLED.
+        Solicitações pendentes podem voltar à análise, ser rejeitadas ou canceladas.
+        APPROVED exige todos os documentos obrigatórios presentes e todos os anexos atuais validados.
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
       parameters: [{ $ref: '#/components/parameters/Id' }]
       requestBody:
@@ -1747,7 +1811,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [status, observation]
+              required: [status]
               properties:
                 status:
                   $ref: '#/components/schemas/RequestStatus'
@@ -1829,6 +1893,14 @@ paths:
                   summary: ID de solicitação de crédito inexistente
                   value:
                     message: ID de solicitação de crédito inexistente
+        '409':
+          description: Documentação incompleta, não validada ou sem configuração para a modalidade.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                message: 'Não é possível aprovar: existem documentos obrigatórios ausentes, reprovados ou ainda não validados'
         '500':
           description: |-
             Não foi possível obter o ID do usuário logado pela requisição
@@ -1841,6 +1913,62 @@ paths:
                   summary: Não foi possível obter o ID do usuário logado pela requisição
                   value:
                     message: Não foi possível obter o ID do usuário logado pela requisição
+  /requests/{id}/documents/{documentId}/review:
+    patch:
+      tags: [Solicitações]
+      summary: Valida um documento da solicitação
+      description: >-
+        Disponível para ANALYST e ADMIN, em solicitações UNDER_ANALYSIS ou PENDING_DOCUMENTATION.
+        A decisão vale somente para este arquivo nesta solicitação. Substituições precisam de nova validação.
+        Não altera automaticamente o status da solicitação.
+      security: [{ sessionCookie: [] }, { bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [APPROVED, REJECTED]
+                observation:
+                  type: string
+                  description: Motivo obrigatório em REJECTED, sem aceitar apenas espaços.
+            example:
+              status: REJECTED
+              observation: Envie um comprovante de renda legível.
+      responses:
+        '200':
+          description: Validação registrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  documentId:
+                    type: string
+                    format: uuid
+                  review:
+                    $ref: '#/components/schemas/DocumentReview'
+        '400':
+          description: ID, decisão ou observação inválidos; motivo de reprovação ausente.
+        '401':
+          description: Usuário não autenticado.
+        '403':
+          description: Perfil não autorizado ou solicitação fora dos estados permitidos.
+        '404':
+          description: Solicitação inexistente ou documento não anexado a ela.
+
   /requests/{id}/comments:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
@@ -3168,6 +3296,7 @@ paths:
     put:
       tags: [Documentos]
       summary: Atualiza documento pelo ID
+      description: Documentos vinculados a solicitações não podem ser alterados por esta rota. Use o envio complementar da solicitação.
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
       requestBody:
         required: true
@@ -3184,6 +3313,12 @@ paths:
                   type: string
                   format: uuid
       responses:
+        '409':
+          description: Documento vinculado a uma solicitação; substitua o arquivo pela solicitação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '200':
           description: Documento atualizado.
           content:
@@ -3270,8 +3405,15 @@ paths:
     delete:
       tags: [Documentos]
       summary: Deleta documento
+      description: Não permite excluir documentos vinculados a solicitações.
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
       responses:
+        '409':
+          description: Documento vinculado a uma solicitação; a remoção direta não é permitida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '200':
           description: Documento deletado.
           content:
