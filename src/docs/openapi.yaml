@@ -227,6 +227,10 @@ components:
         name:
           type: string
           example: Comprovante de renda
+        fieldName:
+          type: string
+          description: Nome do campo multipart usado para enviar este tipo de documento.
+          example: lastProofOfIncome
       required: [id, name]
 
     Document:
@@ -273,6 +277,9 @@ components:
           format: uuid
         name:
           type: string
+        fieldname:
+          type: string
+          example: personalLoan
         rate:
           type: number
           format: double
@@ -282,6 +289,7 @@ components:
           nullable: true
         documentTypes:
           type: array
+          description: Documentos exigidos pela modalidade; esta lista não impõe o envio de todos na mesma requisição.
           items:
             $ref: '#/components/schemas/DocumentType'
       required: [id, name]
@@ -2395,6 +2403,7 @@ paths:
     get:
       tags: [Modalidades]
       summary: Lista modalidades de crédito
+      description: Retorna as modalidades com seus tipos de documento e os fieldName usados no upload.
       security: [{ sessionCookie: [] }, { bearerAuth: [] }]
       responses:
         '200':

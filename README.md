@@ -62,6 +62,29 @@ O projeto também possui um front-end, que pode ser acessado aqui: [https://gith
 - Registro de visualização de solicitações por usuário.
 - Interface Swagger em `/docs`.
 
+### Documentos por modalidade
+
+A migration `SeedModalityDocuments1798537795396` configura os tipos de documento e os vínculos em
+`modality_document_type`. A lista é retornada em `documentTypes` no `GET /api/modalities` e no
+`GET /api/modalities/:id`. Cada tipo informa o `fieldName` esperado no upload.
+
+| Modalidade | Documentos exigidos |
+| --- | --- |
+| Empréstimo pessoal | Identidade, três últimos comprovantes de renda e comprovante de residência |
+| Crédito consignado | Identidade, comprovante de renda, extrato bancário e autorização para contratação e desconto no benefício |
+| Financiamento de veículo | Identidade, proposta ou orçamento do veículo, nota fiscal ou CRLV-e/documento de registro, comprovante de residência e comprovante de renda |
+| Aumento de limite do cartão | Identidade e três últimos comprovantes de renda |
+| Crédito com garantia de imóvel | Identidade, comprovante de residência, comprovante de renda, matrícula atualizada do imóvel e IPTU do exercício vigente |
+
+A configuração aproveita registros existentes pelo identificador de campo ou nome, preservando IDs, arquivos,
+taxas e parcelas já cadastrados. Registros ausentes são criados e vínculos existentes não são duplicados.
+Correspondências ambíguas interrompem a migration para revisão dos cadastros.
+Por preservar dados que podem já estar em uso, essa migration não possui reversão automática.
+
+Esta etapa configura quais documentos são exigidos. Não acrescenta bloqueio por documentação incompleta nem
+exige envio de todos os arquivos de uma vez. O fluxo de anexar aos poucos, preservar anexos anteriores e
+acompanhar pendências ainda precisa ser ajustado; a conferência do conteúdo continua sendo feita pelo analista.
+
 ## Tecnologias
 
 - Node.js e TypeScript.
