@@ -40,6 +40,12 @@ requestRouter.patch(
 requestRouter.get('/:id', requestController.getById.bind(requestController));
 
 requestRouter.patch(
+  '/:id/documents/:documentId/review',
+  authorizeRoles('ANALYST', 'ADMIN'),
+  requestController.reviewDocument.bind(requestController)
+);
+
+requestRouter.patch(
   '/:id',
   upload.fields([
     { name: 'identityDocument', maxCount: 1 },

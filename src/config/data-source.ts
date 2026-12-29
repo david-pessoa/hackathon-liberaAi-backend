@@ -12,6 +12,7 @@ import { Role } from '../entities/Role';
 import { Comment } from '../entities/Comment';
 import { Document } from '../entities/Document';
 import { DocumentType } from '../entities/DocumentType';
+import { RequestDocumentReview } from '../entities/RequestDocumentReview';
 
 import { InitialSchema1797285366489 } from '../migrations/1797285366489-InitialSchema';
 import { AddPurposeFieldToRequest1797291232111 } from '../migrations/1797291232111-AddPurposeFieldToRequest';
@@ -27,6 +28,7 @@ import { FixStatusHistoryTable1797904955722 } from '../migrations/1797904955722-
 import { CreateFieldName1798054086771 } from '../migrations/1798054086771-CreateFieldName';
 import { AddJSONColumn1798167111403 } from '../migrations/1798167111403-AddJSONColumn';
 import { SeedModalityDocuments1798537795396 } from '../migrations/1798537795396-SeedModalityDocuments';
+import { AddRequestDocumentReviews1798588800000 } from '../migrations/1798588800000-AddRequestDocumentReviews';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -50,6 +52,7 @@ export const AppDataSource = new DataSource({
     Role,
     Document,
     DocumentType,
+    RequestDocumentReview,
   ],
   migrations: [
     InitialSchema1797285366489,
@@ -66,5 +69,6 @@ export const AppDataSource = new DataSource({
     CreateFieldName1798054086771,
     AddJSONColumn1798167111403,
     SeedModalityDocuments1798537795396,
+    AddRequestDocumentReviews1798588800000,
   ],
 });
