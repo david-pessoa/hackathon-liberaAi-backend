@@ -28,6 +28,17 @@ export class CreateRequestService {
       throw new AppError(404, 'Modalidade inexistente');
     }
 
+    const installments = dados.installments;
+    if (installments != null) {
+      const allowed = modality.installmentOptions?.length
+        ? modality.installmentOptions.includes(installments)
+        : modality.numberOfInstallments != null &&
+          installments >= 1 && installments <= modality.numberOfInstallments;
+      if (!Number.isInteger(installments) || !allowed) {
+        throw new AppError(400, 'Quantidade de parcelas inválida para esta modalidade');
+      }
+    }
+
     const loggedUser = await userRepository.findOne({
       relations: ['role', 'documents', 'documents.documentType'],
       where: { id: loggedUserId },
@@ -42,7 +53,7 @@ export class CreateRequestService {
     // console.log('Uploaded:', previousUploadedDocuments);
     type DocumentField = Exclude<
       keyof CreateRequestDTO,
-      'value' | 'modalityId' | 'purpose' | 'risk'
+      'value' | 'modalityId' | 'purpose' | 'risk' | 'installments'
     >;
 
     let docTypesSent: DocumentField[] = [];
@@ -160,6 +171,7 @@ export class CreateRequestService {
       purpose: dados.purpose ?? null,
       modality,
       value: dados.value,
+      installments: installments ?? null,
       client: loggedUser,
       documents,
     });
@@ -172,6 +184,7 @@ export class CreateRequestService {
         status: request.status,
         risk: request.risk,
         value: request.value,
+        installments: request.installments,
         purpose: request.purpose,
         createdAt: request.createdAt,
         client: {

@@ -4,6 +4,7 @@ import { AppError } from '../../middlewares/errorHandler';
 import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
 import { modalityRepository } from '../../repositories/ModalityRepository';
 import { hasItems } from '../../utils/functions';
+import { validInstallmentOptions } from '../../utils/installments';
 
 export class CreateModalityService {
   async execute(dados: ModalityDTO) {
@@ -15,14 +16,20 @@ export class CreateModalityService {
       throw new AppError(400, 'Taxa inválida');
     }
 
-    if (!dados.numberOfInstallments) {
+    if (!Number.isInteger(dados.numberOfInstallments) || dados.numberOfInstallments <= 0) {
       throw new AppError(400, 'Número de parcelas inválido');
+    }
+
+    const installmentOptions = dados.installmentOptions ?? [dados.numberOfInstallments];
+    if (!validInstallmentOptions(installmentOptions, dados.numberOfInstallments)) {
+      throw new AppError(400, 'Opções de parcelas inválidas');
     }
 
     const modality = modalityRepository.create({
       name: dados.name,
       rate: dados.rate,
       numberOfInstallments: dados.numberOfInstallments,
+      installmentOptions,
     });
 
     if (hasItems(dados.documentTypeIds)) {

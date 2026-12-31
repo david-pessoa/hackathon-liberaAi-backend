@@ -341,6 +341,13 @@ components:
         numberOfInstallments:
           type: integer
           nullable: true
+          description: Maior prazo permitido para a modalidade.
+        installmentOptions:
+          type: array
+          nullable: true
+          description: Prazos sugeridos em meses; a taxa mensal da modalidade permanece a mesma.
+          items:
+            type: integer
         documentTypes:
           type: array
           description: Documentos exigidos pela modalidade; esta lista não impõe o envio de todos na mesma requisição.
@@ -361,6 +368,10 @@ components:
         value:
           type: number
           format: double
+        installments:
+          type: integer
+          nullable: true
+          description: Prazo escolhido pelo cliente; nulo em solicitações antigas sem essa informação.
         hasSeen:
           type: boolean
         purpose:
@@ -380,6 +391,7 @@ components:
           $ref: '#/components/schemas/Modality'
         isAbove30perCent:
           type: boolean
+          nullable: true
           example: false
         documentation:
           $ref: '#/components/schemas/RequestDocumentation'
@@ -420,6 +432,9 @@ components:
         value:
           type: number
           format: double
+        installments:
+          type: integer
+          description: Prazo escolhido entre as opções da modalidade. Opcional durante a transição do frontend.
         purpose:
           type: string
           maxLength: 300
@@ -2585,6 +2600,9 @@ paths:
                   format: double
                 numberOfInstallments:
                   type: integer
+                installmentOptions:
+                  type: array
+                  items: { type: integer }
                 documentTypeIds:
                   type: array
                   items:
@@ -2730,6 +2748,9 @@ paths:
                 name: { type: string }
                 rate: { type: number, format: double }
                 numberOfInstallments: { type: integer }
+                installmentOptions:
+                  type: array
+                  items: { type: integer }
                 documentTypeIds:
                   type: array
                   items: { type: string, format: uuid }

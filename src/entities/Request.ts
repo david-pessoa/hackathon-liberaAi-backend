@@ -41,6 +41,9 @@ export class Request {
   @Column({ type: 'decimal', precision: 10, scale: 2, transformer: new ColumnNumericTransformer(), })
   value!: number;
 
+  @Column({ type: 'int', nullable: true })
+  installments!: number | null;
+
   @Column({ type: 'varchar', length: 300, nullable: true })
   purpose!: string | null;
 

@@ -115,6 +115,7 @@ export class UpdateRequestService {
           status: request.status,
           risk: request.risk,
           value: request.value,
+          installments: request.installments,
           purpose: request.purpose,
           createdAt: request.createdAt,
           client: {

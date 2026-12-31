@@ -88,11 +88,11 @@ export class GetDashboardService {
         highRequests++;
       }
 
-      if (request.modality.rate && request.modality.numberOfInstallments && request.client.income) {
+      if (request.modality.rate && request.installments && request.client.income) {
         const pmt = priceTable(
           request.value,
           request.modality.rate,
-          request.modality.numberOfInstallments
+          request.installments
         );
         if (pmt > request.client.income * 0.3) {
           requestsAbove30perCent++;

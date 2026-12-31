@@ -97,6 +97,7 @@ export class ListRequestsService {
           status: request.status,
           risk: request.risk,
           value: request.value,
+          installments: request.installments,
           purpose: request.purpose,
           createdAt: request.createdAt,
           hasSeen: request?.views.some(view => view.user.id === loggedUserId) ?? false,
@@ -124,14 +125,14 @@ export class ListRequestsService {
             : null,
           modality: request.modality,
           isAbove30perCent:
-            request.modality.rate && request.modality.numberOfInstallments && request.client.income
+            request.modality.rate && request.installments && request.client.income
               ? priceTable(
                   request.value,
                   request.modality.rate,
-                  request.modality.numberOfInstallments
+                  request.installments
                 ) >
                 request.client.income * 0.3
-              : false,
+              : null,
         }))
       ),
       pagination: {
