@@ -62,6 +62,61 @@ O projeto também possui um front-end, que pode ser acessado aqui: [https://gith
 - Registro de visualização de solicitações por usuário.
 - Interface Swagger em `/docs`.
 
+### Documentos por modalidade
+
+A migration `SeedModalityDocuments1798537795396` configura os tipos de documento e os vínculos em
+`modality_document_type`. A lista é retornada em `documentTypes` no `GET /api/modalities` e no
+`GET /api/modalities/:id`. Cada tipo informa o `fieldName` esperado no upload.
+
+| Modalidade | Documentos exigidos |
+| --- | --- |
+| Empréstimo pessoal | Identidade, três últimos comprovantes de renda e comprovante de residência |
+| Crédito consignado | Identidade, comprovante de renda, extrato bancário e autorização para contratação e desconto no benefício |
+| Financiamento de veículo | Identidade, proposta ou orçamento do veículo, nota fiscal ou CRLV-e/documento de registro, comprovante de residência e comprovante de renda |
+| Aumento de limite do cartão | Identidade e três últimos comprovantes de renda |
+| Crédito com garantia de imóvel | Identidade, comprovante de residência, comprovante de renda, matrícula atualizada do imóvel e IPTU do exercício vigente |
+
+A configuração aproveita registros existentes pelo identificador de campo ou nome, preservando IDs, arquivos,
+taxas e parcelas já cadastrados. Registros ausentes são criados e vínculos existentes não são duplicados.
+Correspondências ambíguas interrompem a migration para revisão dos cadastros.
+Por preservar dados que podem já estar em uso, essa migration não possui reversão automática.
+
+O cadastro da solicitação permite documentos faltantes, sem exigir envio de todos os arquivos de uma vez.
+Os documentos obrigatórios precisam estar presentes e validados antes da aprovação.
+
+### Envio complementar de documentos
+
+O cliente pode usar `PATCH /api/requests/:id` para enviar apenas os documentos novos ou corrigidos.
+Os tipos não enviados mantêm seus anexos. Um arquivo diferente substitui somente o vínculo daquele tipo
+na solicitação; o arquivo anterior não é alterado nem excluído, pois pode estar em uso em outra solicitação.
+Reenviar o mesmo conteúdo para o mesmo tipo não cria outro arquivo.
+
+Essa rota permite alterar somente solicitações do próprio cliente nos estados `REQUESTED`, `UNDER_ANALYSIS`
+e `PENDING_DOCUMENTATION`. O envio não muda o status automaticamente. Arquivos e vínculos são salvos na mesma
+transação, com bloqueio da solicitação durante a atualização para evitar perda de anexos em envios simultâneos.
+
+Documentos vinculados a solicitações não podem ser editados ou excluídos pelas rotas genéricas de documentos.
+As correções devem ser enviadas pela solicitação, preservando os arquivos analisados anteriormente.
+
+### Validação pelo analista
+
+A migration `AddRequestDocumentReviews1798588800000` cria o registro de validação por solicitação e documento.
+Um mesmo arquivo usado em duas solicitações precisa ser analisado em cada uma delas.
+
+- `PATCH /api/requests/:id/documents/:documentId/review`: analistas e administradores informam `status`
+  (`APPROVED` ou `REJECTED`) e `observation`. O motivo é obrigatório ao reprovar o documento.
+- A validação é permitida em `UNDER_ANALYSIS` e `PENDING_DOCUMENTATION` e não altera o status da solicitação.
+- `PATCH /api/requests/:id/status` exige uma observação ao marcar `PENDING_DOCUMENTATION`, rejeitar ou cancelar.
+  Uma solicitação pendente também pode ser rejeitada. Para aprovar, deve retornar a `UNDER_ANALYSIS`.
+- A aprovação retorna `409` se faltar documento obrigatório, houver anexo reprovado ou sem validação,
+  ou a modalidade não tiver documentos configurados. Status e histórico são salvos na mesma transação.
+- `GET /api/requests/:id` retorna `request.documentation` com os documentos faltantes e IDs pendentes ou
+  reprovados. Cada item de `request.documents` inclui `review`, com decisão, motivo, responsável e data.
+  `review: null` indica que o arquivo atual ainda não foi validado.
+- A substituição de um anexo exige nova validação. O envio de documentos não aprova a solicitação automaticamente.
+
+As telas de complementação e validação desses documentos ainda precisam ser integradas no frontend.
+
 ## Tecnologias
 
 - Node.js e TypeScript.

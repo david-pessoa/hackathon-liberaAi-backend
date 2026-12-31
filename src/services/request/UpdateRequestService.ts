@@ -1,13 +1,26 @@
 import path from 'node:path';
 import { UpdateRequestDTO } from '../../dto/UpdateRequestDTO';
 import { AppError } from '../../middlewares/errorHandler';
-import { documentRepository } from '../../repositories/DocumentRepository';
-import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
 import { requestRepository } from '../../repositories/RequestRepository';
-import { userRepository } from '../../repositories/UserRepository';
-import { RequestRisk } from '../../types/TablesEnums';
-import { getFileHash, isUUID } from '../../utils/functions';
+import { RequestRisk, RequestStatus } from '../../types/TablesEnums';
+import { isUUID } from '../../utils/functions';
 import { Document } from '../../entities/Document';
+import { DocumentType } from '../../entities/DocumentType';
+import { Request as CreditRequest } from '../../entities/Request';
+
+const documentFields: Exclude<keyof UpdateRequestDTO, 'risk'>[] = [
+  'identityDocument',
+  'lastProofOfIncome',
+  'penultimateProofOfIncome',
+  'thirdToLastProofOfIncome',
+  'proofOfAddress',
+  'bankStatement',
+  'authorizationForEnrollment',
+  'vehiclePurchaseProposalOrPriceQuote',
+  'vehicleDocument',
+  'upToDatePropertyRegistrationRecord',
+  'currentIPTUPayment',
+];
 
 export class UpdateRequestService {
   async execute(requestId: string, loggedUserId: string, dados: UpdateRequestDTO) {
@@ -15,203 +28,127 @@ export class UpdateRequestService {
       throw new AppError(400, 'ID de solicitação de crédito inválido');
     }
 
-    const request = await requestRepository.findOne({
-      relations: [
-        'client.role',
-        'analyst.role',
-        'modality',
-        'modality.documentTypes',
-        'documents',
-        'documents.documentType',
-      ],
-      where: { id: requestId },
-    });
+    return requestRepository.manager.transaction(async manager => {
+      const requests = manager.getRepository(CreditRequest);
+      const uploadedDocuments = manager.getRepository(Document);
+      const documentTypes = manager.getRepository(DocumentType);
 
-    if (!request) {
-      throw new AppError(404, 'ID de solicitação de crédito inexistente');
-    }
+      // Serialize uploads for the same request before reading its current attachments.
+      const lockedRequest = await requests.findOne({
+        where: { id: requestId },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-    if (dados.risk) {
-      request.risk =
-        dados.risk === 'LOW'
+      if (!lockedRequest) {
+        throw new AppError(404, 'ID de solicitação de crédito inexistente');
+      }
+
+      const request = await requests.findOneOrFail({
+        relations: [
+          'client.role',
+          'analyst.role',
+          'modality.documentTypes',
+          'documents.documentType',
+        ],
+        where: { id: requestId },
+      });
+
+      if (request.client.id !== loggedUserId) {
+        throw new AppError(403, 'Apenas o cliente que realizou a solicitação pode alterá-la');
+      }
+
+      const editableStatuses = [
+        RequestStatus.REQUESTED,
+        RequestStatus.UNDER_ANALYSIS,
+        RequestStatus.PENDING_DOCUMENTATION,
+      ];
+
+      if (!editableStatuses.includes(request.status)) {
+        throw new AppError(403, 'Não é possível alterar os documentos de uma solicitação aprovada ou encerrada');
+      }
+
+      let documents = [...request.documents];
+
+      for (const fieldName of documentFields) {
+        const file = dados[fieldName];
+        if (!file) continue;
+
+        let document = documents.find(current =>
+          current.documentType.fieldName === fieldName && current.file.equals(file.buffer)
+        );
+
+        if (!document) {
+          const documentType = await documentTypes.findOne({ where: { fieldName } });
+
+          if (!documentType) {
+            throw new AppError(500, 'Erro interno, tipo de documento não existente no banco de dados');
+          }
+
+          document = await uploadedDocuments.save(uploadedDocuments.create({
+            file: file.buffer,
+            fileName: file.originalname,
+            fileExtension: path.extname(file.originalname).replace('.', '').toLowerCase(),
+            client: request.client,
+            documentType,
+          }));
+        }
+
+        // Replace only this request's link; other requests may still use the old file.
+        documents = documents.filter(current => current.documentType.fieldName !== fieldName);
+        documents.push(document);
+      }
+
+      if (dados.risk) {
+        request.risk = dados.risk === 'LOW'
           ? RequestRisk.LOW
           : dados.risk === 'MEDIUM'
             ? RequestRisk.MEDIUM
             : RequestRisk.HIGH;
-    }
-
-    const loggedUser = await userRepository.findOne({
-      relations: ['role', 'documents', 'documents.documentType'],
-      where: { id: loggedUserId },
-    });
-
-    if (!loggedUser) {
-      throw new AppError(500, 'Não foi possível obter os dados do usuário autenticado');
-    }
-
-    let documents: Document[] = [];
-    const previousUploadedDocuments = loggedUser.documents;
-
-    type DocumentField = Exclude<keyof UpdateRequestDTO, 'risk'>;
-
-    let docTypesSent: DocumentField[] = [];
-
-    if (dados.identityDocument) {
-      docTypesSent.push('identityDocument');
-    }
-    if (dados.lastProofOfIncome) {
-      docTypesSent.push('lastProofOfIncome');
-    }
-    if (dados.penultimateProofOfIncome) {
-      docTypesSent.push('penultimateProofOfIncome');
-    }
-    if (dados.thirdToLastProofOfIncome) {
-      docTypesSent.push('thirdToLastProofOfIncome');
-    }
-    if (dados.proofOfAddress) {
-      docTypesSent.push('proofOfAddress');
-    }
-    if (dados.bankStatement) {
-      docTypesSent.push('bankStatement');
-    }
-    if (dados.authorizationForEnrollment) {
-      docTypesSent.push('authorizationForEnrollment');
-    }
-    if (dados.vehiclePurchaseProposalOrPriceQuote) {
-      docTypesSent.push('vehiclePurchaseProposalOrPriceQuote');
-    }
-    if (dados.vehicleDocument) {
-      docTypesSent.push('vehicleDocument');
-    }
-    if (dados.upToDatePropertyRegistrationRecord) {
-      docTypesSent.push('upToDatePropertyRegistrationRecord');
-    }
-    if (dados.currentIPTUPayment) {
-      docTypesSent.push('currentIPTUPayment');
-    }
-
-    await requestRepository.save(request);
-
-    let remainingDocTypes = Array.from(docTypesSent);
-    for (const document of previousUploadedDocuments) {
-      for (const docType of docTypesSent) {
-        if (dados[docType] && document.documentType.fieldName === docType) {
-          if (getFileHash(dados[docType].buffer) === getFileHash(document.file)) {
-            documents.push(document);
-          } else {
-            const documentType = await documentTypeRepository.findOne({
-              where: {
-                fieldName: docType,
-              },
-            });
-
-            if (!documentType) {
-              throw new AppError(
-                500,
-                'Erro interno, tipo de documento não existente no banco de dados'
-              );
-            }
-
-            const newDocument = documentRepository.create({
-              file: dados[docType].buffer,
-              fileName: dados[docType].originalname,
-              fileExtension: path
-                .extname(dados[docType].originalname)
-                .replace('.', '')
-                .toLowerCase(),
-              client: loggedUser,
-              documentType,
-            });
-
-            await documentRepository.save(newDocument);
-            documents.push(newDocument);
-          }
-          remainingDocTypes = remainingDocTypes.filter(docTypeParam => docTypeParam !== docType);
-        }
       }
-    }
 
-    for (const remainingDocType of remainingDocTypes) {
-      if (dados[remainingDocType]) {
-        const documentType = await documentTypeRepository.findOne({
-          where: {
-            fieldName: remainingDocType,
+      request.documents = documents;
+      await requests.save(request);
+
+      return {
+        request: {
+          id: request.id,
+          status: request.status,
+          risk: request.risk,
+          value: request.value,
+          purpose: request.purpose,
+          createdAt: request.createdAt,
+          client: {
+            id: request.client.id,
+            cpf: request.client.cpf,
+            name: request.client.name,
+            email: request.client.email,
+            phone: request.client.phone,
+            income: request.client.income,
+            lastAccess: request.client.lastAccess,
+            image: request.client.image ? `/api/users/${request.client.id}/image` : null,
+            role: request.client.role.name,
           },
-        });
-
-        if (!documentType) {
-          throw new AppError(
-            500,
-            'Erro interno, tipo de documento não existente no banco de dados'
-          );
-        }
-
-        const newDocument = documentRepository.create({
-          file: dados[remainingDocType].buffer,
-          fileName: dados[remainingDocType].originalname,
-          fileExtension: path
-            .extname(dados[remainingDocType].originalname)
-            .replace('.', '')
-            .toLowerCase(),
-          client: loggedUser,
-          documentType,
-        });
-
-        await documentRepository.save(newDocument);
-        documents.push(newDocument);
-      }
-    }
-
-    request.documents = documents;
-    await requestRepository.save(request)
-
-    return {
-      request: {
-        id: request.id,
-        status: request.status,
-        risk: request.risk,
-        value: request.value,
-        purpose: request.purpose,
-        createdAt: request.createdAt,
-        client: {
-          id: request.client.id,
-          cpf: request.client.cpf,
-          name: request.client.name,
-          email: request.client.email,
-          phone: request.client.phone,
-          income: request.client.income,
-          lastAccess: request.client.lastAccess,
-          image: request.client.image ? `/api/users/${request.client.id}/image` : null,
-          role: request.client.role.name,
+          analyst: request.analyst
+            ? {
+                id: request.analyst.id,
+                cpf: request.analyst.cpf,
+                name: request.analyst.name,
+                email: request.analyst.email,
+                lastAccess: request.analyst.lastAccess,
+                role: request.analyst.role.name,
+              }
+            : null,
+          modality: request.modality,
         },
-        analyst: request.analyst
-          ? {
-              id: request.analyst.id,
-              cpf: request.analyst.cpf,
-              name: request.analyst.name,
-              email: request.analyst.email,
-              lastAccess: request.analyst.lastAccess,
-              role: request.analyst.role.name,
-            }
-          : null,
-        modality: request.modality,
-      },
-      documents: await Promise.all(
-        request.documents.map(async document => {
-          const documentType = await documentTypeRepository.findOne({
-            where: { id: document.documentType.id },
-          });
-
-          return {
-            id: document.id,
-            documentType,
-            filePath: `/api/documents/file/${document.id}`,
-            fileName: document.fileName,
-            fileExtension: document.fileExtension,
-          };
-        })
-      ),
-    };
+        documents: documents.map(document => ({
+          id: document.id,
+          documentType: document.documentType,
+          filePath: `/api/documents/file/${document.id}`,
+          fileName: document.fileName,
+          fileExtension: document.fileExtension,
+        })),
+      };
+    });
   }
 }
 export const updateRequestService = new UpdateRequestService();

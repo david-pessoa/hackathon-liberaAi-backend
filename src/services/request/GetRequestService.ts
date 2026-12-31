@@ -1,9 +1,10 @@
 import { AppError } from '../../middlewares/errorHandler';
-import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
+import { RequestDocumentReview } from '../../entities/RequestDocumentReview';
 import { requestRepository } from '../../repositories/RequestRepository';
 import { requestViewRepository } from '../../repositories/RequestViewRepository';
 import { userRepository } from '../../repositories/UserRepository';
 import { isUUID, priceTable } from '../../utils/functions';
+import { getDocumentationStatus, getDocumentReview } from '../../utils/requestDocuments';
 
 export class GetRequestService {
   async execute(requestId: string, loggedUserId: string) {
@@ -12,12 +13,14 @@ export class GetRequestService {
     }
 
     const request = await requestRepository.findOne({
+      relationLoadStrategy: 'query',
       relations: [
         'client',
         'client.role',
         'analyst',
         'analyst.role',
         'modality',
+        'modality.documentTypes',
         'documents',
         'documents.documentType',
       ],
@@ -76,6 +79,11 @@ export class GetRequestService {
       }
     }
 
+    const reviews = await requestRepository.manager.getRepository(RequestDocumentReview).find({
+      where: { request: { id: requestId } },
+      relations: ['document', 'reviewedBy'],
+    });
+
     return {
       request: {
         id: request.id,
@@ -108,21 +116,15 @@ export class GetRequestService {
           : null,
         modality: request.modality,
         isAbove30perCent,
-        documents: await Promise.all(
-          request.documents.map(async document => {
-            const documentType = await documentTypeRepository.findOne({
-              where: { id: document.documentType.id },
-            });
-
-            return {
-              id: document.id,
-              documentType,
-              filePath: `/api/documents/file/${document.id}`,
-              fileName: document.fileName,
-              fileExtension: document.fileExtension,
-            };
-          })
-        ),
+        documentation: getDocumentationStatus(request.modality.documentTypes, request.documents, reviews),
+        documents: request.documents.map(document => ({
+          id: document.id,
+          documentType: document.documentType,
+          filePath: `/api/documents/file/${document.id}`,
+          fileName: document.fileName,
+          fileExtension: document.fileExtension,
+          review: getDocumentReview(document, reviews),
+        })),
       },
     };
   }

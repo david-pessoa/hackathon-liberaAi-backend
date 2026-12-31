@@ -13,6 +13,7 @@ jest.mock('../controllers/RequestController', () => ({
     create: jest.fn(),
     assignAnalystById: jest.fn(),
     changeRequestStatusById: jest.fn(),
+    reviewDocument: jest.fn(),
     getById: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),

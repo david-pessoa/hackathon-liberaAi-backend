@@ -9,8 +9,20 @@ import { assignAnalystToRequestService } from '../services/request/AssignAnalyst
 import { changeRequestStatusService } from '../services/request/ChangeRequestStatusService';
 import { getStatusHistoryService } from '../services/request/GetStatusHistoryService';
 import { getDashboardService } from '../services/request/GetDashboardService';
+import { reviewRequestDocumentService } from '../services/request/ReviewRequestDocumentService';
 
 export class RequestController {
+  async reviewDocument(request: Request, response: Response, next: NextFunction) {
+    try {
+      const result = await reviewRequestDocumentService.execute(
+        String(request.params.id), String(request.params.documentId), request.user.id, request.body
+      );
+      return response.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   async getById(request: Request, response: Response, next: NextFunction) {
     try {
       const requestId = String(request.params.id);

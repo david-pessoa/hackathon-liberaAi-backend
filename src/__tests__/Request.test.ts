@@ -1,4 +1,7 @@
-const requestRepository = { findOne: jest.fn(), create: jest.fn(), save: jest.fn() };
+const requestRepository = {
+  findOne: jest.fn(), findOneOrFail: jest.fn(), create: jest.fn(), save: jest.fn(),
+  manager: { transaction: jest.fn() },
+};
 const modalityRepository = { findOne: jest.fn() };
 const userRepository = { findOne: jest.fn() };
 const documentRepository = { create: jest.fn(), save: jest.fn() };
@@ -43,7 +46,14 @@ const baseRequest = {
   views: [],
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  requestRepository.findOneOrFail.mockImplementation(() => requestRepository.findOne());
+  requestRepository.manager.transaction.mockImplementation(callback => callback({
+    getRepository: (entity: { name: string }) => entity.name === 'Request'
+      ? requestRepository : statusHistoryRepository,
+  }));
+});
 
 describe('Request', () => {
   it('exige valor e modalidade válidos', async () => {
