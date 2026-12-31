@@ -6,6 +6,7 @@ interface UploadedRequestDocument {
 
 export interface CreateRequestDTO {
   value: number;
+  installments?: number | null;
   modalityId: string;
   purpose?: string;
   risk?: string;

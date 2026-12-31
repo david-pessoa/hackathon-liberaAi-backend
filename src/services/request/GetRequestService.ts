@@ -66,17 +66,15 @@ export class GetRequestService {
       await requestViewRepository.save(firstView);
     }
 
-    let isAbove30perCent = false;
+    let isAbove30perCent: boolean | null = null;
 
-    if (request.modality.rate && request.modality.numberOfInstallments && request.client.income) {
+    if (request.modality.rate && request.installments && request.client.income) {
       const pmt = priceTable(
         request.value,
         request.modality.rate,
-        request.modality.numberOfInstallments
+        request.installments
       );
-      if (pmt > request.client.income * 0.3) {
-        isAbove30perCent = true;
-      }
+      isAbove30perCent = pmt > request.client.income * 0.3;
     }
 
     const reviews = await requestRepository.manager.getRepository(RequestDocumentReview).find({
@@ -90,6 +88,7 @@ export class GetRequestService {
         status: request.status,
         risk: request.risk,
         value: request.value,
+        installments: request.installments,
         purpose: request.purpose,
         hasSeen: true,
         client: {

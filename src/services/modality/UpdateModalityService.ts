@@ -4,6 +4,7 @@ import { AppError } from '../../middlewares/errorHandler';
 import { documentTypeRepository } from '../../repositories/DocumentTypeRepository';
 import { modalityRepository } from '../../repositories/ModalityRepository';
 import { hasItems, isUUID } from '../../utils/functions';
+import { validInstallmentOptions } from '../../utils/installments';
 
 export class UpdateModalityService {
   async execute(id: string, dados: ModalityDTO) {
@@ -27,8 +28,19 @@ export class UpdateModalityService {
       modality.rate = dados.rate;
     }
 
-    if (dados.numberOfInstallments) {
+    if (dados.numberOfInstallments !== undefined) {
+      if (!Number.isInteger(dados.numberOfInstallments) || dados.numberOfInstallments <= 0) {
+        throw new AppError(400, 'Número de parcelas inválido');
+      }
       modality.numberOfInstallments = dados.numberOfInstallments;
+    }
+
+    if (dados.installmentOptions !== undefined) {
+      modality.installmentOptions = dados.installmentOptions;
+    }
+    if (modality.numberOfInstallments != null &&
+        !validInstallmentOptions(modality.installmentOptions ?? [modality.numberOfInstallments], modality.numberOfInstallments)) {
+      throw new AppError(400, 'Opções de parcelas inválidas');
     }
 
     if (hasItems(dados.documentTypeIds)) {

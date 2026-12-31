@@ -61,6 +61,16 @@ describe('Modality', () => {
     expect(result).toBe(modality);
   });
 
+  it('rejeita opções de parcelas inconsistentes com o prazo máximo', async () => {
+    const service = new CreateModalityService();
+    for (const installmentOptions of [[6, 12], [12, 12, 24], [0, 24]]) {
+      await expect(service.execute({
+        name: 'Pessoal', rate: 4.5, numberOfInstallments: 24,
+        installmentOptions, documentTypeIds: [],
+      })).rejects.toMatchObject({ statusCode: 400 });
+    }
+  });
+
   it('rejeita modalidade inexistente na consulta', async () => {
     modalityRepository.findOne.mockResolvedValue(null);
     await expect(new GetModalityService().execute(id)).rejects.toMatchObject({ statusCode: 404 });

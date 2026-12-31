@@ -29,6 +29,7 @@ import { CreateFieldName1798054086771 } from '../migrations/1798054086771-Create
 import { AddJSONColumn1798167111403 } from '../migrations/1798167111403-AddJSONColumn';
 import { SeedModalityDocuments1798537795396 } from '../migrations/1798537795396-SeedModalityDocuments';
 import { AddRequestDocumentReviews1798588800000 } from '../migrations/1798588800000-AddRequestDocumentReviews';
+import { AddInstallmentOptions1798675200000 } from '../migrations/1798675200000-AddInstallmentOptions';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -70,5 +71,6 @@ export const AppDataSource = new DataSource({
     AddJSONColumn1798167111403,
     SeedModalityDocuments1798537795396,
     AddRequestDocumentReviews1798588800000,
+    AddInstallmentOptions1798675200000,
   ],
 });

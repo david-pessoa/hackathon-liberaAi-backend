@@ -79,6 +79,9 @@ export class RequestController {
       const creditRequest = await createRequestService.execute(userId, {
         ...request.body,
         value: Number(request.body.value),
+        installments: request.body.installments == null || request.body.installments === ''
+          ? null
+          : Number(request.body.installments),
         identityDocument: getFile('identityDocument'),
         lastProofOfIncome: getFile('lastProofOfIncome'),
         penultimateProofOfIncome: getFile('penultimateProofOfIncome'),

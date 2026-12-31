@@ -32,7 +32,10 @@ const client = {
   role: { name: 'CLIENT' },
   documents: [],
 };
-const modality = { id, name: 'Pessoal', rate: 4.5, numberOfInstallments: 14, documentTypes: [] };
+const modality = {
+  id, name: 'Pessoal', rate: 4.5, numberOfInstallments: 48,
+  installmentOptions: [6, 12, 18, 24, 36, 48], documentTypes: [],
+};
 const baseRequest = {
   id,
   status: RequestStatus.REQUESTED,
@@ -74,9 +77,45 @@ describe('Request', () => {
     requestRepository.save.mockResolvedValue(created);
     const result = await new CreateRequestService().execute(id, { value: 1000, modalityId: id });
     expect(requestRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ risk: RequestRisk.LOW, value: 1000 })
+      expect.objectContaining({ risk: RequestRisk.LOW, value: 1000, installments: null })
     );
     expect(result.request.risk).toBe(RequestRisk.LOW);
+  });
+
+  it('salva o prazo escolhido entre as opções da modalidade', async () => {
+    modalityRepository.findOne.mockResolvedValue(modality);
+    userRepository.findOne.mockResolvedValue(client);
+    const created = { ...baseRequest, installments: 24 };
+    requestRepository.create.mockReturnValue(created);
+    requestRepository.save.mockResolvedValue(created);
+
+    const result = await new CreateRequestService().execute(id, {
+      value: 1000, modalityId: id, installments: 24,
+    });
+
+    expect(requestRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ installments: 24 })
+    );
+    expect(result.request.installments).toBe(24);
+  });
+
+  it('rejeita prazo fora das opções, fracionário ou em modalidade sem parcelas', async () => {
+    modalityRepository.findOne.mockResolvedValue(modality);
+    const service = new CreateRequestService();
+
+    for (const installments of [14, 49, 0, 12.5, Number.NaN]) {
+      await expect(service.execute(id, {
+        value: 1000, modalityId: id, installments,
+      })).rejects.toMatchObject({ statusCode: 400 });
+    }
+
+    modalityRepository.findOne.mockResolvedValue({
+      ...modality, numberOfInstallments: null, installmentOptions: null,
+    });
+    await expect(service.execute(id, {
+      value: 1000, modalityId: id, installments: 12,
+    })).rejects.toMatchObject({ statusCode: 400 });
+    expect(userRepository.findOne).not.toHaveBeenCalled();
   });
 
   it('exige observação ao rejeitar uma solicitação', async () => {
